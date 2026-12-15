@@ -1,0 +1,3575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>폭굉듀밸리</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #211914;
+      --bg-panel: #fbf7ef;
+      --bg-card: #ffffff;
+      --border-wood: #705036;
+      --border-soft: #dfd3c0;
+      --accent-baku: #db6923;
+      --accent-todo: #367ea3;
+      --text-main: #281f18;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: radial-gradient(circle at top, #31241c 0%, #1d1510 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      margin: 0;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 한국어 단어 단위 자연스러운 줄바꿈 및 말줄임 원천 방지 */
+    *, *::before, *::after {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    button {
+      white-space: normal;
+      line-height: 1.35;
+      touch-action: manipulation;
+    }
+
+    .panel-frame {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-wood);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    .header-frame {
+      background: linear-gradient(180deg, #36271d 0%, #261b14 100%);
+      border: 2px solid #7d593c;
+      border-radius: 14px;
+      color: #f9f1e4;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .profile-subcard {
+      background: rgba(18, 13, 9, 0.45);
+      border: 1px solid rgba(168, 130, 96, 0.35);
+      border-radius: 10px;
+    }
+
+    .card-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+    }
+
+    .btn-base {
+      background-color: #f2e6d3;
+      border: 1px solid #8c694b;
+      color: #2d1e12;
+      font-weight: 700;
+      border-radius: 8px;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+    .btn-base:hover:not(:disabled) {
+      background-color: #e7d5b9;
+    }
+    .btn-base:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-base:disabled {
+      background-color: #e6e1d9;
+      border-color: #c4bbb0;
+      color: #999086;
+      cursor: not-allowed;
+    }
+
+    .btn-baku {
+      background: linear-gradient(180deg, #e77730 0%, #cc5914 100%);
+      border: 1px solid #9c430d;
+      color: #ffffff;
+      font-weight: 700;
+      border-radius: 8px;
+      transition: filter 0.15s ease, transform 0.08s ease;
+    }
+    .btn-baku:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+    .btn-baku:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-baku:disabled {
+      background: #cfc8c0;
+      border-color: #b0a79d;
+      color: #7d756c;
+      cursor: not-allowed;
+    }
+
+    .btn-todo {
+      background: linear-gradient(180deg, #4390b8 0%, #2f7092 100%);
+      border: 1px solid #22546e;
+      color: #ffffff;
+      font-weight: 700;
+      border-radius: 8px;
+      transition: filter 0.15s ease, transform 0.08s ease;
+    }
+    .btn-todo:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+    .btn-todo:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-todo:disabled {
+      background: #cfc8c0;
+      border-color: #b0a79d;
+      color: #7d756c;
+      cursor: not-allowed;
+    }
+
+    .main-tab {
+      background-color: #3a2a1e;
+      border: 2px solid #6e4f36;
+      color: #dfd0bc;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .main-tab:hover:not(.active) {
+      background-color: #4a3628;
+    }
+    .main-tab.active {
+      background-color: var(--bg-panel);
+      border-color: #d68b45;
+      color: #281f18;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .sub-tab {
+      background-color: #ede3d2;
+      border: 1px solid #cbbba2;
+      color: #574536;
+      border-radius: 8px;
+      font-weight: 700;
+      transition: all 0.12s ease;
+    }
+    .sub-tab:hover:not(.active) {
+      background-color: #e4d6bf;
+    }
+    .sub-tab.active {
+      background-color: #4a3626;
+      border-color: #2e2015;
+      color: #fdf7ec;
+    }
+
+    /* 컴팩트 활동 기록 칸 (제목 없음, 2줄 내외 컴팩트 높이 + 줄바꿈 및 부드러운 스크롤) */
+    .compact-log-box {
+      min-height: 48px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: #19120d;
+      border: 1px solid #61452f;
+      border-radius: 10px;
+    }
+
+    /* 모바일 모달 동적 뷰포트 높이 및 터치 스크롤 최적화 */
+    .modal-panel {
+      max-height: 85vh;
+      max-height: 85dvh;
+    }
+
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.06);
+      border-radius: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9e846b;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body class="px-2.5 py-3 sm:px-5 sm:py-5 md:p-6 select-none overflow-x-hidden">
+
+  <div class="max-w-5xl mx-auto space-y-2.5">
+
+    <!-- 1. 상단 프로필 카드 (모바일 친화적 반응형 레이아웃 + 보유 골드 + 원형 행동력 + 하트 호감도) -->
+    <header class="header-frame p-3 sm:p-4 space-y-3">
+      <!-- 상단 첫 줄: 타이틀/캐릭터/계절·날짜/보유골드 & 액션 버튼 -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 pb-3 border-b border-amber-900/50">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <h1 class="text-lg sm:text-xl font-black tracking-tight text-amber-100 flex items-center gap-1.5 mr-0.5">
+            <span>💥</span><span>폭굉듀밸리</span>
+          </h1>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-orange-900/80 border border-orange-500/50 text-orange-100">
+            바쿠고 카츠키
+          </span>
+          <span id="profileDateBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-900/80 border border-rose-400/50 text-rose-100">
+            1년차 🌸 봄 1일
+          </span>
+          <span id="profileRelationBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-pink-900/85 border border-pink-400/60 text-pink-100"></span>
+          <span id="profileCatBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-900/85 border border-emerald-400/60 text-emerald-100">
+            🐱 길고양이와 동거 중
+          </span>
+          <span id="profileGoldBadge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-amber-950/90 border border-amber-500/60 text-amber-300">
+            💰 500 G
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full md:w-auto">
+          <button onclick="openReplayModal()" class="min-h-[40px] px-3 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-100 text-xs font-bold transition text-center">
+            📖 스토리 다시보기
+          </button>
+          <button onclick="sleepNextDay()" class="min-h-[40px] px-3 py-2 rounded-lg bg-amber-700 hover:bg-amber-600 border border-amber-400/60 text-white text-xs font-bold transition shadow text-center">
+            💤 잠자기 (다음 날로)
+          </button>
+          <button onclick="openResetConfirm()" class="col-span-2 sm:col-span-1 min-h-[38px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-stone-800/80 hover:bg-red-950 border border-stone-600 text-stone-300 text-xs font-bold transition text-center">
+            초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 상단 둘째 줄: 행동력(원형 이모티콘) / 4대 스탯 카드 / 토도로키 하트 호감도 바 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 text-xs items-stretch">
+        <!-- 원형 행동력 -->
+        <div class="lg:col-span-3 profile-subcard px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-amber-200/90">행동력</span>
+          <div class="flex items-center gap-1.5">
+            <span id="apCircles" class="tracking-tight text-sm">🟡🟡🟡🟡</span>
+            <span id="apFraction" class="font-black text-amber-100">(4/4)</span>
+          </div>
+        </div>
+
+        <!-- 4대 능력치 배지 (모바일 2x2 여유 배치, 태블릿 이상 4열 배치) -->
+        <div class="lg:col-span-5 profile-subcard px-2.5 py-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center font-bold items-center">
+          <div class="bg-black/25 rounded-lg py-1.5 px-2 border border-stone-700/60 flex items-center justify-center gap-1">
+            <span class="text-stone-300">💪 힘</span>
+            <strong id="statStr" class="text-orange-300 text-sm">5</strong>
+          </div>
+          <div class="bg-black/25 rounded-lg py-1.5 px-2 border border-stone-700/60 flex items-center justify-center gap-1">
+            <span class="text-stone-300">⚡ 민첩</span>
+            <strong id="statAgi" class="text-sky-300 text-sm">5</strong>
+          </div>
+          <div class="bg-black/25 rounded-lg py-1.5 px-2 border border-stone-700/60 flex items-center justify-center gap-1">
+            <span class="text-stone-300">🧠 지력</span>
+            <strong id="statInt" class="text-emerald-300 text-sm">5</strong>
+          </div>
+          <div class="bg-black/25 rounded-lg py-1.5 px-2 border border-stone-700/60 flex items-center justify-center gap-1">
+            <span class="text-stone-300">🍀 운</span>
+            <strong id="statLuk" class="text-amber-300 text-sm">5</strong>
+          </div>
+        </div>
+
+        <!-- 토도로키 하트 호감도 (말줄임 제거 및 유연한 줄바꿈) -->
+        <div class="lg:col-span-4 profile-subcard px-3 py-2.5 flex flex-col justify-center">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+            <span id="todoStatusLabel" class="font-black text-rose-200 leading-snug">❤️ 토도로키 호감도 Lv.0</span>
+            <div class="flex items-center gap-1.5">
+              <span id="todoExpLabel" class="text-[11px] font-bold text-stone-300">0 / 30</span>
+              <button id="headerEventQuickBtn" onclick="triggerPendingStoryFromHeader()" class="hidden px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black animate-pulse">
+                💌 이벤트
+              </button>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-stone-800 rounded-full overflow-hidden border border-stone-700">
+            <div id="todoExpBar" class="h-full bg-gradient-to-r from-rose-500 to-pink-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 컴팩트 활동 기록 칸 (프로필과 메인 탭 바 사이, 제목 없음, 말줄임 없이 자연 줄바꿈 + 스크롤) -->
+    <div id="compactLogBox" class="compact-log-box max-h-20 sm:max-h-24 px-3.5 py-2 space-y-1 text-xs text-stone-200 leading-relaxed whitespace-normal"></div>
+
+    <!-- 3. 메인 카테고리 탭 바 (모바일 2x2 그리드 / 태블릿·PC 4열, 순서 유지, 우측에 골드 절대 표시 금지!) -->
+    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+      <button onclick="switchMainTab('home')" id="tab-home" class="main-tab active min-h-[44px] py-2.5 px-2 text-xs sm:text-sm text-center flex items-center justify-center">
+        🏠 집
+      </button>
+      <button onclick="switchMainTab('work')" id="tab-work" class="main-tab min-h-[44px] py-2.5 px-2 text-xs sm:text-sm text-center flex items-center justify-center">
+        🌾 농사/채집/낚시/광산
+      </button>
+      <button onclick="switchMainTab('town')" id="tab-town" class="main-tab min-h-[44px] py-2.5 px-2 text-xs sm:text-sm text-center flex items-center justify-center">
+        🏘️ 마을
+      </button>
+      <button onclick="switchMainTab('todo')" id="tab-todo" class="main-tab min-h-[44px] py-2.5 px-2 text-xs sm:text-sm text-center relative flex items-center justify-center gap-1">
+        <span>❄️ 토도로키</span>
+        <span id="storyAlertBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-bold">❤️</span>
+      </button>
+    </nav>
+
+    <!-- 4. 메인 플레이 패널 -->
+    <main class="panel-frame p-3 sm:p-5 min-h-[460px] space-y-3.5 sm:space-y-4">
+      <!-- 잠자기 후 다음 날 전환 알림 배너 -->
+      <div id="morningBanner" class="hidden p-3.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+        <div id="morningBannerText" class="text-xs sm:text-sm font-bold leading-relaxed"></div>
+        <button onclick="dismissMorningBanner()" class="min-h-[38px] px-4 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-700 text-white text-xs font-bold w-full sm:w-auto">확인</button>
+      </div>
+
+      <!-- 동적 컨텐츠 영역 -->
+      <div id="playAreaBody" class="space-y-3.5 sm:space-y-4"></div>
+    </main>
+
+  </div>
+
+  <!-- 비주얼 노벨 / 일상 대화 / 선물 반응 / 데이트 통합 팝업 모달 (모바일 스크롤 & 전체 문장 노출 최적화) -->
+  <div id="vnModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-2.5 sm:p-5">
+    <div class="w-[94vw] max-w-lg sm:max-w-2xl modal-panel panel-frame flex flex-col overflow-hidden">
+      <div class="px-3.5 sm:px-4 py-3 bg-stone-900 text-stone-100 flex items-start justify-between gap-2 border-b border-stone-700 shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span id="vnCategoryTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-700 text-white">스토리</span>
+          <h3 id="vnTitle" class="font-black text-sm sm:text-base leading-snug">이벤트 제목</h3>
+        </div>
+        <button id="vnCloseReplayBtn" onclick="closeVnModal()" class="hidden min-h-[36px] px-3 py-1 rounded bg-stone-700 hover:bg-stone-600 text-xs font-bold text-stone-200 shrink-0">닫기</button>
+      </div>
+
+      <div class="px-3.5 sm:px-4 py-2 bg-stone-200/80 border-b border-stone-300 flex flex-wrap items-center justify-between gap-1.5 text-xs text-stone-700 shrink-0">
+        <span id="vnPlaceLabel" class="font-bold leading-snug">📍 장소</span>
+        <span id="vnAffectionTag" class="hidden font-black text-rose-700"></span>
+        <span id="vnReplayLabel" class="hidden font-bold text-orange-800">[다시보기 모드 — 능력치·호감도 변동 없음]</span>
+      </div>
+
+      <div class="p-3.5 sm:p-5 space-y-3.5 overflow-y-auto touch-scroll flex-1">
+        <div>
+          <span id="vnSpeakerBadge" class="inline-block px-3 py-1 rounded-lg text-xs font-black">바쿠고</span>
+        </div>
+        <div id="vnTextBox" class="card-box p-3.5 sm:p-4 min-h-[120px] text-sm sm:text-base leading-relaxed text-stone-900 whitespace-pre-line font-medium"></div>
+        <div id="vnChoicesBox" class="space-y-2 pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 데이트 세부 선택 모달 (영화관 상영작 선택 / 집 초대 대접 요리 선택) -->
+  <div id="subSelectModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 p-2.5 sm:p-5">
+    <div class="w-[94vw] max-w-lg modal-panel panel-frame flex flex-col overflow-hidden">
+      <div class="px-3.5 sm:px-4 py-3 bg-stone-900 text-stone-100 flex items-start justify-between gap-2 shrink-0">
+        <h3 id="subSelectTitle" class="font-bold text-sm sm:text-base leading-snug">선택</h3>
+        <button onclick="closeSubSelectModal()" class="min-h-[36px] px-3 py-1 rounded bg-stone-700 text-xs font-bold text-stone-200 shrink-0">닫기</button>
+      </div>
+      <div id="subSelectBody" class="p-3.5 sm:p-4 space-y-2.5 overflow-y-auto touch-scroll flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 스토리 다시보기 모달 -->
+  <div id="replayModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-2.5 sm:p-5">
+    <div class="w-[94vw] max-w-lg sm:max-w-2xl modal-panel panel-frame flex flex-col overflow-hidden">
+      <div class="px-3.5 sm:px-4 py-3 bg-stone-900 text-stone-100 flex items-start justify-between gap-2 shrink-0">
+        <h3 class="font-black text-sm sm:text-base leading-snug">📖 스토리 및 첫 데이트 이벤트 다시보기</h3>
+        <button onclick="closeReplayModal()" class="min-h-[36px] px-3 py-1 rounded bg-stone-700 text-xs font-bold text-stone-200 shrink-0">닫기</button>
+      </div>
+      <div id="replayListBody" class="p-3.5 sm:p-4 overflow-y-auto touch-scroll space-y-2.5 text-xs sm:text-sm flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 인앱 확인 모달 (alert / confirm 미사용) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-3">
+    <div class="w-[94vw] max-w-sm modal-panel panel-frame p-4 sm:p-5 space-y-4 overflow-y-auto touch-scroll">
+      <h4 id="confirmTitle" class="font-black text-base text-stone-900 leading-snug">확인</h4>
+      <p id="confirmDesc" class="text-xs sm:text-sm text-stone-700 whitespace-pre-line leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeConfirmModal()" class="btn-base min-h-[40px] px-4 py-2 text-xs">취소</button>
+        <button id="confirmOkBtn" class="btn-baku min-h-[40px] px-4 py-2 text-xs">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 토스트 알림 (모바일에서 좌우 폭을 벗어나지 않고 여러 줄 자연 줄바꿈) -->
+  <div id="toastArea" class="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 sm:max-w-sm z-50 space-y-1.5 pointer-events-none flex flex-col items-stretch sm:items-end"></div>
+
+  <script>
+    /* =========================================================================
+       1. 상수 및 86종 수집 도감 / 씨앗 / 식재료 / 레시피 / 영화 데이터
+       ========================================================================= */
+    const SAVE_KEY = 'bakutodo_valley_v6';
+    const DAYS_PER_SEASON = 20;
+
+    // 레벨이 오를수록 요구 호감도 수치가 점진적으로 높아짐 (Lv0->1: 30, Lv1->2: 60 ... Lv9->10: 700)
+    const AFFECTION_THRESHOLDS = {
+      0: 30,
+      1: 60,
+      2: 100,
+      3: 150,
+      4: 210,
+      5: 280,
+      6: 360,
+      7: 450,
+      8: 560,
+      9: 700
+    };
+
+    const SEASONS = [
+      { id: 'spring', name: '봄', icon: '🌸', badgeClass: 'bg-rose-900/85 border border-rose-400/50 text-rose-100', canFarm: true, seeds: ['seed_carrot', 'seed_potato', 'seed_tulip', 'seed_strawberry'] },
+      { id: 'summer', name: '여름', icon: '☀️', badgeClass: 'bg-emerald-900/85 border border-emerald-400/50 text-emerald-100', canFarm: true, seeds: ['seed_tomato', 'seed_corn', 'seed_blueberry', 'seed_sunflower'] },
+      { id: 'autumn', name: '가을', icon: '🍁', badgeClass: 'bg-amber-900/85 border border-amber-400/50 text-amber-100', canFarm: true, seeds: ['seed_eggplant', 'seed_cranberry', 'seed_rose', 'seed_pumpkin'] },
+      { id: 'winter', name: '겨울', icon: '❄️', badgeClass: 'bg-sky-900/85 border border-sky-400/50 text-sky-100', canFarm: false, seeds: [] }
+    ];
+
+    // 계절별 씨앗 12종 (3일 / 5일 / 7일 / 10일 구조, 오래 걸릴수록 고수익 및 지력 상승 증가)
+    const SEEDS = {
+      seed_carrot:     { id: 'seed_carrot', icon: '🥕', name: '당근 씨앗', season: 'spring', buyPrice: 20, growDays: 3, intGain: 1, cropId: 'crop_carrot' },
+      seed_potato:     { id: 'seed_potato', icon: '🥔', name: '감자 씨앗', season: 'spring', buyPrice: 40, growDays: 5, intGain: 1, cropId: 'crop_potato' },
+      seed_tulip:      { id: 'seed_tulip', icon: '🌷', name: '튤립 구근', season: 'spring', buyPrice: 65, growDays: 7, intGain: 2, cropId: 'crop_tulip' },
+      seed_strawberry: { id: 'seed_strawberry', icon: '🍓', name: '딸기 모종', season: 'spring', buyPrice: 100, growDays: 10, intGain: 3, cropId: 'crop_strawberry' },
+
+      seed_tomato:     { id: 'seed_tomato', icon: '🍅', name: '토마토 씨앗', season: 'summer', buyPrice: 25, growDays: 3, intGain: 1, cropId: 'crop_tomato' },
+      seed_corn:       { id: 'seed_corn', icon: '🌽', name: '옥수수 씨앗', season: 'summer', buyPrice: 45, growDays: 5, intGain: 1, cropId: 'crop_corn' },
+      seed_blueberry:  { id: 'seed_blueberry', icon: '🫐', name: '블루베리 묘목', season: 'summer', buyPrice: 75, growDays: 7, intGain: 2, cropId: 'crop_blueberry' },
+      seed_sunflower:  { id: 'seed_sunflower', icon: '🌻', name: '해바라기 씨앗', season: 'summer', buyPrice: 115, growDays: 10, intGain: 3, cropId: 'crop_sunflower' },
+
+      seed_eggplant:   { id: 'seed_eggplant', icon: '🍆', name: '가지 씨앗', season: 'autumn', buyPrice: 30, growDays: 3, intGain: 1, cropId: 'crop_eggplant' },
+      seed_cranberry:  { id: 'seed_cranberry', icon: '🍒', name: '크랜베리 씨앗', season: 'autumn', buyPrice: 55, growDays: 5, intGain: 2, cropId: 'crop_cranberry' },
+      seed_rose:       { id: 'seed_rose', icon: '🌹', name: '장미 묘목', season: 'autumn', buyPrice: 85, growDays: 7, intGain: 2, cropId: 'crop_rose' },
+      seed_pumpkin:    { id: 'seed_pumpkin', icon: '🎃', name: '호박 씨앗', season: 'autumn', buyPrice: 130, growDays: 10, intGain: 3, cropId: 'crop_pumpkin' }
+    };
+
+    // 식료품점 식재료 8종 (부가 설명 없이 필요 레시피만 표시)
+    const GROCERIES = {
+      ing_soba:    { id: 'ing_soba', icon: '🌾', name: '메밀가루', price: 50 },
+      ing_tsuyu:   { id: 'ing_tsuyu', icon: '🍶', name: '특제 쯔유 육수', price: 45 },
+      ing_fish:    { id: 'ing_fish', icon: '🐟', name: '손질 생선과 해산물', price: 65 },
+      ing_rice:    { id: 'ing_rice', icon: '🍚', name: '햅쌀', price: 45 },
+      ing_cream:   { id: 'ing_cream', icon: '🥛', name: '우유와 생크림', price: 50 },
+      ing_flour:   { id: 'ing_flour', icon: '🧈', name: '타르트 생지와 버터', price: 55 },
+      ing_chili:   { id: 'ing_chili', icon: '🌶️', name: '특제 고추기름과 향신료', price: 55 },
+      ing_meat:    { id: 'ing_meat', icon: '🍖', name: '특등육과 두부·채소', price: 75 }
+    };
+
+    // 도감 수집 개수로 해금되는 요리 레시피 8종 (2, 5, 9, 14, 20, 27, 35, 44종 기준 — 20종 달성 시 5개 보유!)
+    const RECIPES = [
+      { id: 'dish_1', icon: '🍜', name: '수제 냉소바', reqDex: 2, sellPrice: 190, giftPts: 55, homePts: 58, isSoba: true, isFav: true, rarity: '고급', ingredients: { ing_soba: 1, ing_tsuyu: 1 } },
+      { id: 'dish_2', icon: '🐟', name: '연어 소금구이', reqDex: 5, sellPrice: 210, giftPts: 36, homePts: 42, isSoba: false, rarity: '일반', ingredients: { ing_fish: 1, ing_rice: 1 } },
+      { id: 'dish_3', icon: '🥘', name: '해물 솥밥', reqDex: 9, sellPrice: 245, giftPts: 38, homePts: 45, isSoba: false, rarity: '고급', ingredients: { ing_fish: 1, ing_rice: 1, ing_tsuyu: 1 } },
+      { id: 'dish_4', icon: '🍓', name: '계절 과일 타르트', reqDex: 14, sellPrice: 260, giftPts: 40, homePts: 46, isSoba: false, rarity: '고급', ingredients: { ing_flour: 1, ing_cream: 1 } },
+      { id: 'dish_5', icon: '🎃', name: '단호박 크림스프', reqDex: 20, sellPrice: 250, giftPts: 36, homePts: 44, isSoba: false, rarity: '희귀', ingredients: { ing_cream: 1, ing_flour: 1 } },
+      { id: 'dish_6', icon: '🍲', name: '특제 매운 마파두부', reqDex: 27, sellPrice: 295, giftPts: 34, homePts: 40, isSoba: false, rarity: '희귀', ingredients: { ing_meat: 1, ing_chili: 1 } },
+      { id: 'dish_7', icon: '🍛', name: '격신 매운 카레', reqDex: 35, sellPrice: 340, giftPts: 35, homePts: 42, isSoba: false, rarity: '전설', ingredients: { ing_meat: 1, ing_chili: 1, ing_rice: 1 } },
+      { id: 'dish_8', icon: '🍱', name: '산채 영양 도시락', reqDex: 44, sellPrice: 390, giftPts: 48, homePts: 54, isSoba: false, rarity: '전설', ingredients: { ing_rice: 1, ing_tsuyu: 1, ing_meat: 1 } }
+    ];
+
+    function getRecipesUsingIngredient(ingId) {
+      return RECIPES.filter(r => r.ingredients[ingId]).map(r => `${r.icon} ${r.name}`);
+    }
+
+    // 86종 수집 도감 통합 레지스트리
+    const CODEX = {};
+    function registerCodexItem(item) {
+      CODEX[item.id] = item;
+    }
+
+    // 1) 작물 12종
+    [
+      { id: 'crop_carrot', icon: '🥕', name: '당근', cat: 'crop', season: 'spring', hint: '🌸 봄 작물', rarity: '일반', sellPrice: 55, giftPts: 14 },
+      { id: 'crop_potato', icon: '🥔', name: '감자', cat: 'crop', season: 'spring', hint: '🌸 봄 작물', rarity: '일반', sellPrice: 115, giftPts: 16 },
+      { id: 'crop_tulip', icon: '🌷', name: '튤립', cat: 'crop', season: 'spring', hint: '🌸 봄 작물', rarity: '고급', sellPrice: 195, giftPts: 24 },
+      { id: 'crop_strawberry', icon: '🍓', name: '딸기', cat: 'crop', season: 'spring', hint: '🌸 봄 작물', rarity: '희귀', sellPrice: 330, giftPts: 28 },
+
+      { id: 'crop_tomato', icon: '🍅', name: '토마토', cat: 'crop', season: 'summer', hint: '☀️ 여름 작물', rarity: '일반', sellPrice: 65, giftPts: 15 },
+      { id: 'crop_corn', icon: '🌽', name: '옥수수', cat: 'crop', season: 'summer', hint: '☀️ 여름 작물', rarity: '일반', sellPrice: 130, giftPts: 16 },
+      { id: 'crop_blueberry', icon: '🫐', name: '블루베리', cat: 'crop', season: 'summer', hint: '☀️ 여름 작물', rarity: '고급', sellPrice: 225, giftPts: 22 },
+      { id: 'crop_sunflower', icon: '🌻', name: '해바라기', cat: 'crop', season: 'summer', hint: '☀️ 여름 작물', rarity: '희귀', sellPrice: 375, giftPts: 26 },
+
+      { id: 'crop_eggplant', icon: '🍆', name: '가지', cat: 'crop', season: 'autumn', hint: '🍁 가을 작물', rarity: '일반', sellPrice: 75, giftPts: 15 },
+      { id: 'crop_cranberry', icon: '🍒', name: '크랜베리', cat: 'crop', season: 'autumn', hint: '🍁 가을 작물', rarity: '고급', sellPrice: 160, giftPts: 20 },
+      { id: 'crop_rose', icon: '🌹', name: '장미', cat: 'crop', season: 'autumn', hint: '🍁 가을 작물', rarity: '고급', sellPrice: 260, giftPts: 28 },
+      { id: 'crop_pumpkin', icon: '🎃', name: '호박', cat: 'crop', season: 'autumn', hint: '🍁 가을 작물', rarity: '희귀', sellPrice: 430, giftPts: 24 }
+    ].forEach(registerCodexItem);
+
+    // 2) 채집 제철 과일 16종 (계절별 4종, 토도로키 최애 과일: 백도 복숭아 fruit_su_4 & 산딸기 fruit_sp_1 특별 선호, 백도 복숭아가 최애!)
+    const SEASON_FRUITS = {
+      spring: [
+        { id: 'fruit_sp_1', icon: '🍓', name: '산딸기', season: 'spring', tier: 1, rarity: '일반', sellPrice: 35, giftPts: 18, seasonBonusPts: 26 },
+        { id: 'fruit_sp_2', icon: '🍏', name: '청매실', season: 'spring', tier: 2, rarity: '고급', sellPrice: 60, giftPts: 20, seasonBonusPts: 30 },
+        { id: 'fruit_sp_3', icon: '🍒', name: '앵두', season: 'spring', tier: 3, rarity: '희귀', sellPrice: 100, giftPts: 24, seasonBonusPts: 36 },
+        { id: 'fruit_sp_4', icon: '🍈', name: '봄청포도', season: 'spring', tier: 4, rarity: '전설', sellPrice: 175, giftPts: 30, seasonBonusPts: 44 }
+      ],
+      summer: [
+        { id: 'fruit_su_1', icon: '🍑', name: '살구', season: 'summer', tier: 1, rarity: '일반', sellPrice: 38, giftPts: 18, seasonBonusPts: 26 },
+        { id: 'fruit_su_2', icon: '🍉', name: '산수박', season: 'summer', tier: 2, rarity: '고급', sellPrice: 68, giftPts: 20, seasonBonusPts: 30 },
+        { id: 'fruit_su_3', icon: '🟣', name: '자두', season: 'summer', tier: 3, rarity: '희귀', sellPrice: 115, giftPts: 24, seasonBonusPts: 36 },
+        { id: 'fruit_su_4', icon: '🍑', name: '백도 복숭아', season: 'summer', tier: 4, rarity: '전설', sellPrice: 195, giftPts: 48, seasonBonusPts: 60, isFavFruit: true }
+      ],
+      autumn: [
+        { id: 'fruit_au_1', icon: '🌰', name: '알밤', season: 'autumn', tier: 1, rarity: '일반', sellPrice: 40, giftPts: 18, seasonBonusPts: 26 },
+        { id: 'fruit_au_2', icon: '🍎', name: '무화과', season: 'autumn', tier: 2, rarity: '고급', sellPrice: 72, giftPts: 20, seasonBonusPts: 30 },
+        { id: 'fruit_au_3', icon: '🍊', name: '단감', season: 'autumn', tier: 3, rarity: '희귀', sellPrice: 120, giftPts: 24, seasonBonusPts: 36 },
+        { id: 'fruit_au_4', icon: '🍐', name: '황금 배', season: 'autumn', tier: 4, rarity: '전설', sellPrice: 200, giftPts: 30, seasonBonusPts: 44 }
+      ],
+      winter: [
+        { id: 'fruit_wi_1', icon: '🍋', name: '겨울 유자', season: 'winter', tier: 1, rarity: '일반', sellPrice: 42, giftPts: 18, seasonBonusPts: 26 },
+        { id: 'fruit_wi_2', icon: '🍎', name: '석류', season: 'winter', tier: 2, rarity: '고급', sellPrice: 78, giftPts: 20, seasonBonusPts: 30 },
+        { id: 'fruit_wi_3', icon: '🌺', name: '동백열매', season: 'winter', tier: 3, rarity: '희귀', sellPrice: 130, giftPts: 24, seasonBonusPts: 37 },
+        { id: 'fruit_wi_4', icon: '🍊', name: '설향귤', season: 'winter', tier: 4, rarity: '전설', sellPrice: 215, giftPts: 32, seasonBonusPts: 46 }
+      ]
+    };
+    const SEASON_LABEL = { spring: '🌸 봄', summer: '☀️ 여름', autumn: '🍁 가을', winter: '❄️ 겨울' };
+    Object.keys(SEASON_FRUITS).forEach(sk => {
+      SEASON_FRUITS[sk].forEach(f => registerCodexItem({ ...f, cat: 'fruit', hint: `${SEASON_LABEL[sk]} 과일` }));
+    });
+
+    // 3) 물고기 40종 (계절별 10종)
+    const FISH_RAW = {
+      spring: [
+        ['🐟', '피라미', 35], ['🐟', '붕어', 45], ['🐟', '미꾸라지', 60], ['🐟', '빙어', 75], ['🐠', '황어', 95],
+        ['🐠', '은어', 125], ['🐠', '산천어', 165], ['🐠', '봄송어', 215], ['🎏', '비단잉어', 280], ['🍣', '벚꽃연어', 350]
+      ],
+      summer: [
+        ['🐟', '정어리', 35], ['🐟', '전갱이', 48], ['🐟', '고등어', 65], ['🐟', '농어', 85], ['🐙', '돌문어', 105],
+        ['🐠', '참돔', 135], ['🐡', '복어', 175], ['🐟', '다랑어', 225], ['🐬', '청새치', 290], ['🐠', '황금만새기', 360]
+      ],
+      autumn: [
+        ['🐟', '망둥어', 35], ['🐟', '꽁치', 50], ['🐟', '가을전어', 65], ['🐟', '메기', 85], ['🐟', '은갈치', 110],
+        ['🍣', '가을연어', 140], ['🐠', '붉은도미', 180], ['🦐', '보리새우', 230], ['🦈', '철갑상어', 295], ['🐠', '월광방어', 365]
+      ],
+      winter: [
+        ['🐟', '청어', 38], ['🐟', '도루묵', 52], ['🐟', '대구', 70], ['🐟', '가자미', 90], ['🐡', '아귀', 115],
+        ['🐠', '겨울방어', 150], ['🦀', '대게', 195], ['🐠', '돌광어', 245], ['🐠', '심해금눈돔', 305], ['🍣', '설원대왕연어', 385]
+      ]
+    };
+    const SEASON_FISH = { spring: [], summer: [], autumn: [], winter: [] };
+    Object.keys(FISH_RAW).forEach(sk => {
+      FISH_RAW[sk].forEach((row, idx) => {
+        const tier = idx + 1;
+        const rarity = tier <= 3 ? '일반' : tier <= 6 ? '고급' : tier <= 8 ? '희귀' : '전설';
+        const obj = {
+          id: `fish_${sk}_${tier}`,
+          icon: row[0],
+          name: row[1],
+          cat: 'fish',
+          season: sk,
+          tier,
+          rarity,
+          hint: `${SEASON_LABEL[sk]} 어종`,
+          sellPrice: row[2],
+          giftPts: 12
+        };
+        SEASON_FISH[sk].push(obj);
+        registerCodexItem(obj);
+      });
+    });
+
+    // 4) 광산 보석 10종 (최애 보석: 💎 아이스 다이아몬드)
+    const GEMS = [
+      { id: 'gem_1', icon: '🪨', name: '백수정', tier: 1, rarity: '일반', sellPrice: 45, giftPts: 20 },
+      { id: 'gem_2', icon: '🔮', name: '자수정', tier: 2, rarity: '일반', sellPrice: 70, giftPts: 23 },
+      { id: 'gem_3', icon: '🟡', name: '토파즈', tier: 3, rarity: '고급', sellPrice: 100, giftPts: 26 },
+      { id: 'gem_4', icon: '🔷', name: '아쿠아마린', tier: 4, rarity: '고급', sellPrice: 135, giftPts: 30 },
+      { id: 'gem_5', icon: '🔻', name: '가넷', tier: 5, rarity: '고급', sellPrice: 175, giftPts: 33 },
+      { id: 'gem_6', icon: '💚', name: '에메랄드', tier: 6, rarity: '희귀', sellPrice: 225, giftPts: 38 },
+      { id: 'gem_7', icon: '💙', name: '사파이어', tier: 7, rarity: '희귀', sellPrice: 285, giftPts: 42 },
+      { id: 'gem_8', icon: '❤️', name: '루비', tier: 8, rarity: '희귀', sellPrice: 360, giftPts: 46 },
+      { id: 'gem_9', icon: '🌈', name: '프리즘 오팔', tier: 9, rarity: '전설', sellPrice: 450, giftPts: 52 },
+      { id: 'gem_10', icon: '💎', name: '아이스 다이아몬드', tier: 10, rarity: '전설', sellPrice: 600, giftPts: 70, isFavGem: true }
+    ];
+    GEMS.forEach(g => registerCodexItem({ ...g, cat: 'gem', hint: '⛏️ 광산 보석' }));
+
+    // 5) 요리 8종 등록
+    RECIPES.forEach(r => registerCodexItem({
+      id: r.id,
+      icon: r.icon,
+      name: r.name,
+      cat: 'dish',
+      hint: `🍳 요리 (도감 ${r.reqDex}종)`,
+      rarity: r.rarity,
+      sellPrice: r.sellPrice,
+      giftPts: r.giftPts,
+      homePts: r.homePts,
+      isSoba: r.isSoba,
+      isFav: r.isFav
+    }));
+
+    const TOTAL_CODEX_COUNT = Object.keys(CODEX).length; // 86종
+
+    // 영화관 상영작 5종 (보유한 힘/민첩/지력/운에 따라 관람 가능 영화 분기)
+    const MOVIES = [
+      { id: 'mov_base', icon: '🌊', title: '고요한 심해의 기록', reqStat: null, reqVal: 0, reqText: '제한 없음', bonusStat: 'random', bonusText: '무작위 능력치 +1', isTodoFav: true },
+      { id: 'mov_str', icon: '💥', title: '익스트림 데스매치: 강철의 주먹', reqStat: 'str', reqVal: 15, reqText: '💪 힘 15 이상', bonusStat: 'str', bonusText: '💪 힘 +2' },
+      { id: 'mov_agi', icon: '⚡', title: '제로 세컨드: 한밤의 추격자', reqStat: 'agi', reqVal: 15, reqText: '⚡ 민첩 15 이상', bonusStat: 'agi', bonusText: '⚡ 민첩 +2' },
+      { id: 'mov_int', icon: '🔍', title: '밀실의 방정식: 마지막 단서', reqStat: 'int', reqVal: 15, reqText: '🧠 지력 15 이상', bonusStat: 'int', bonusText: '🧠 지력 +2' },
+      { id: 'mov_luk', icon: '🎲', title: '황금 주사위와 기적의 섬', reqStat: 'luk', reqVal: 15, reqText: '🍀 운 15 이상', bonusStat: 'luk', bonusText: '🍀 운 +2' }
+    ];
+
+    /* =========================================================================
+       2. 계절별 기본 대화 & 고양이 추가 대화 & 데이트 이벤트 데이터
+       ========================================================================= */
+    const SEASONAL_TALKS = {
+      common: [
+        { todo: '"바쿠고, 도시에서 지내다 갑자기 할아버지 농장을 물려받으러 내려온 거라 불편하진 않아?"', baku: '"시끄러운 도시보다 내 손으로 땅 일구고 결과 내는 여기가 체질에 훨씬 맞는다. 할아버지가 남긴 땅을 놀릴 수도 없고."' },
+        { todo: '"아까 마을 어귀 돌담 위에서 삼색 길고양이가 식빵 굽고 있었어. 도망갈까 봐 멀리서 한참 구경했어."', baku: '"넌 동물만 보면 발걸음부터 멈추더라. 주머니에 멸치라도 들고 다니냐?"' },
+        { todo: '"넌 어디 살다 왔냐고? ……그냥, 좀 답답한 곳에 있었어. 여긴 바람도 조용하고 아무도 날 간섭 안 해서 좋아."', baku: '"말하기 싫으면 굳이 안 캐묻는다. 대신 끼니나 거르지 말고 똑바로 챙겨 먹어라."' }
+      ],
+      spring: [
+        { todo: '"봄바람이 꽤 따뜻해졌네. 산길에 산딸기랑 봄꽃이 올라오던데 향기가 참 좋았어."', baku: '"봄 제철 과일이 슬슬 익을 때지. 나중에 채집하다 괜찮은 거 나오면 하나 던져줄게."' },
+        { todo: '"길가에 벚꽃잎이 떨어지길래 손바닥으로 받아봤는데 생각보다 잡기가 어렵더라."', baku: '"허공에 손 휘젓고 있었을 네 얼굴이 눈에 선하다, 이 천연 자식아."' },
+        { todo: '"바쿠고, 네 머리카락 위에 꽃잎 하나 앉았어. 가만히 있어 봐, 떼어줄게."', baku: '"갑자기 쑥 손 내밀지 마라! ……떼어줬으면 됐다."' }
+      ],
+      summer: [
+        { todo: '"더운 날엔 역시 살얼음 띄운 차가운 수제 냉소바랑 잘 익은 백도 복숭아가 최고인 것 같아."', baku: '"맨날 차가운 것만 먹다 배탈 난다. 그래도 여름 소바가 맛있는 건 인정한다."' },
+        { todo: '"햇볕이 꽤 뜨겁네. 바쿠고, 잠깐 내 오른손목 근처에 손 대 봐. 시원하지?"', baku: '"오, 한여름에도 손이 왜 이렇게 시원하냐. 잠깐만 더 가만히 있어 봐."' },
+        { todo: '"여름 소나기가 지나가고 난 뒤에 나는 젖은 풀냄새랑 흙냄새가 참 좋아."', baku: '"비 그친 직후에 텃밭 나가면 딱 그 냄새 나지. 나쁘진 않다."' }
+      ],
+      autumn: [
+        { todo: '"뒷산에 알밤이랑 단감이 많이 열렸더라. 다람쥐가 도토리 물고 가는 것도 봤어."', baku: '"가을엔 산에 먹을 게 널렸으니까. 수확철이라 내 밭 작물들도 상태가 아주 좋다."' },
+        { todo: '"마른 낙엽을 밟으면 바스락거리는 소리가 기분 좋아서 일부러 밟으면서 걸어왔어."', baku: '"어쩐지 멀리서부터 발소리가 요란하다 했더니 그런 짓을 하고 있었냐."' },
+        { todo: '"해가 부쩍 짧아졌네. 저녁 바람은 꽤 선선하니까 땀 식기 전에 겉옷 챙겨 입어, 바쿠고."', baku: '"내 몸은 내가 알아서 챙긴다. 너나 멍하니 밤바람 맞고 서 있지 마라."' }
+      ],
+      winter: [
+        { todo: '"밭이 눈으로 덮여서 겨울 동안은 농사도 쉬지? 그동안 할아버지 농장 가꾸느라 바빴으니 조금 쉬어."', baku: '"겨울 바다 낚시랑 광산이 얼마나 쏠쏠한데 쉬긴 뭘 쉬냐."' },
+        { todo: '"눈 쌓인 길에 아무 발자국도 없길래 네 농장 앞까지 내가 첫 발자국을 내면서 걸어왔어."', baku: '"아침부터 부지런도 하네. 추운데 손이나 좀 녹이고 가라."' },
+        { todo: '"겨울 유자차 향기가 좋아서 한 병 담가봤어. 달콤하고 따뜻하니까 기분이 차분해져."', baku: '"오, 제법이네. 다음에 나도 한 잔 줘 봐라."' }
+      ],
+      cat: [
+        { todo: '"바쿠고, 오늘 일 끝나고 잠깐 너희 집 고양이 보러 가도 돼? 간식 조금 챙겨 왔거든."', baku: '"고양이 핑계 대고 놀러 오고 싶으면 그냥 오라고 해라. 마루에 누워 있으니까 보고 가."' },
+        { todo: '"너희 집 고양이, 이제 내 발소리만 들려도 문 앞까지 마중 나오더라. 네가 정성껏 돌봐줘서 털에 윤기가 흘러."', baku: '"내가 키우기로 한 이상 대충 키울 리가 없잖아. 너 오면 유독 골골대는 거 같긴 하더라."' },
+        { todo: '"어제 네 집 고양이가 내 무릎 위에서 잠들었는데, 깰까 봐 다리 저릴 때까지 못 움직였어."', baku: '"바보냐! 어쩐지 마루에 한 시간 내내 돌부처처럼 앉아 있더라니."' }
+      ],
+      lover: [
+        { todo: '"카츠키. 오늘 하루 중에서도 지금 너랑 마주 보고 서 있는 이 시간이 제일 좋아."', baku: '"갑자기 훅 들어오지 마라. ……나도 네 얼굴 보니까 피로가 좀 풀린다, 쇼토."' },
+        { todo: '"연인이 되고 나서는 아무 용건 없어도 자꾸 네 이름을 부르고 싶어져. 카츠키."', baku: '"불렀으면 말을 해라! 그냥 이름만 부르고 웃지 말고."' }
+      ]
+    };
+
+    // 첫 데이트 전용 특별 이벤트 6종
+    const FIRST_DATE_EVENTS = {
+      soba: {
+        id: 'date_soba',
+        title: '🍜 소바집 첫 데이트',
+        place: '마을 식당 소바집',
+        turns: [
+          { speaker: '내레이션', text: '마을 소바집의 나무 문을 열고 들어서자 구수한 메밀 삶는 냄새가 퍼졌다. 창가 자리에 마주 앉은 토도로키는 메뉴판을 볼 필요도 없다는 듯 자루소바를 주문했다.' },
+          { speaker: '토도로키', text: '"여기 소바는 면발이 단단하고 쯔유가 깔끔해서 좋아. 지갑 놓고 왔던 날 네가 사줬던 맛을 계속 못 잊고 있었거든."' },
+          { speaker: '바쿠고', text: '"기껏 데이트라고 나왔는데 메뉴 고르는 데 3초도 안 걸리냐. 튀김도 추가했으니까 새우튀김이나 나눠 먹어라."' },
+          { speaker: '토도로키', text: '"고마워, 바쿠고. ……응, 역시 너랑 마주 앉아서 먹으니까 혼자 먹을 때보다 두 배는 더 맛있어."' }
+        ]
+      },
+      beachWalk: {
+        id: 'date_beachWalk',
+        title: '🌊 바닷가 산책로 첫 데이트',
+        place: '해안 나무 데크 산책로',
+        turns: [
+          { speaker: '내레이션', text: '지난번 마을 소개 때 안내받았던 한적한 바닷가 산책로를 두 사람이 나란히 걸었다. 잔잔한 파도 소리가 발걸음에 맞춰 밀려왔다.' },
+          { speaker: '토도로키', text: '"바위 구간을 지나야 해서 길이 조금 가파른데도 바쿠고 넌 발걸음이 정말 가볍네. 이 산책로는 마을 사람들도 잘 안 와서 조용해."' },
+          { speaker: '바쿠고', text: '"이 정도 바위길은 산책 축에도 안 끼지. 처음 절벽에서 너 봤을 땐 위태로워 보였는데, 이렇게 나란히 걸으니까 바람도 시원하고 꽤 괜찮네."' },
+          { speaker: '토도로키', text: '"응. 혼자 바다만 바라볼 때보다 네가 옆에서 걸어주는 지금이 훨씬 좋아."' }
+        ]
+      },
+      hill: {
+        id: 'date_hill',
+        title: '⛰️ 뒷동산 첫 데이트',
+        place: '마을 뒷동산 전망대',
+        turns: [
+          { speaker: '내레이션', text: '가파른 흙길과 바위 계단을 단숨에 올라 뒷동산 꼭대기에 도착하자, 마을 지붕들과 멀리 펼쳐진 수평선이 한눈에 내려다보였다.' },
+          { speaker: '바쿠고', text: '"경사가 꽤 가팔랐는데 잘 따라왔네. 여기서 보니까 할아버지한테 물려받은 내 농장 밭이랑 해변이 한눈에 다 보인다."' },
+          { speaker: '토도로키', text: '"중간에 바위턱 넘을 때 네가 먼저 올라가서 손을 잡아줬잖아. 높은 곳에서 너랑 바람을 맞고 있으니까 머릿속이 맑아져."' }
+        ]
+      },
+      cinema: {
+        id: 'date_cinema',
+        title: '🎬 영화관 첫 데이트',
+        place: '수리된 마을 영화관',
+        turns: [
+          { speaker: '내레이션', text: '바쿠고가 직접 손봐서 깨끗하게 문을 연 마을 영화관. 조명이 서서히 꺼지고 영사기 불빛이 스크린을 비추자 두 사람은 나란히 좌석에 몸을 기댔다.' },
+          { speaker: '토도로키', text: '"네가 직접 고친 영화관에서 너랑 나란히 앉아 영화를 보게 되다니 신기해. 좌석도 편하고 소리도 또렷하다."' },
+          { speaker: '바쿠고', text: '"내 손으로 고친 건데 당연하지. 상영 시작한다, 스크린이나 집중해서 봐."' },
+          { speaker: '토도로키', text: '"엔딩 크레딧 올라갈 때까지 시간 가는 줄 몰랐어. 다음엔 다른 상영작도 너랑 같이 보고 싶어, 바쿠고."' }
+        ]
+      },
+      drive: {
+        id: 'date_drive',
+        title: '🏎️ 해안도로 드라이브 첫 데이트',
+        place: '해안 절벽 도로 · 포르쉐 911 카레라 GTS',
+        turns: [
+          { speaker: '내레이션', text: '큰돈을 모아 출고한 포르쉐 911 카레라 GTS의 조수석 문을 열어 토도로키를 태웠다. 묵직하고 날카로운 엔진음과 함께 차가 매끄럽게 해안도로를 달렸다.' },
+          { speaker: '토도로키', text: '"창밖 바다 풍경이 순식간에 스쳐 지나가는데 흔들림이 하나도 없어. 드라이브를 좋아하긴 하지만 이렇게 설레는 드라이브는 처음이야."' },
+          { speaker: '바쿠고', text: '"포르쉐 911 카레라 GTS다. 조수석 첫 손님이 너니까 영광인 줄 알아라. 안전벨트 꽉 매라, 직선 구간에서 조금 더 밟는다!"' },
+          { speaker: '토도로키', text: '"운전대에 손 올리고 집중하던 네 옆모습이 정말 멋있었어. 언제든 또 태워줘, 바쿠고."' }
+        ]
+      },
+      home: {
+        id: 'date_home',
+        title: '🏠 집으로 초대 첫 데이트',
+        place: '개조된 바쿠고의 집 식탁',
+        turns: [
+          { speaker: '내레이션', text: '쾌적하게 개조된 집으로 토도로키를 초대해 부엌에서 갓 만든 요리를 식탁 위에 차려냈다.' },
+          { speaker: '토도로키', text: '"초대해 줘서 고마워. 부엌에서 풍기는 냄새가 너무 좋아서 현관 들어오자마자 배가 고파졌어."' },
+          { speaker: '바쿠고', text: '"식기 전에 얼른 젓가락 들어라. 네 입맛까지 계산해서 간 맞췄으니까 남기면 가만 안 둔다."' },
+          { speaker: '토도로키', text: '"……식당에서 파는 것보다 훨씬 맛있어. 네 집에서 네가 해준 밥을 마주 앉아 먹는 시간이라니 정말 행복하다."' }
+        ]
+      }
+    };
+
+    // 2회차 이후 데이트 시 팝업으로 깔끔하게 보여주는 일상 변주 문구
+    const REPEAT_DATE_SUMMARIES = {
+      soba: [
+        '소바를 맛있게 먹었다. 토도로키가 새우튀김을 시켜 바쿠고의 앞접시에도 하나 올려주었다.',
+        '토도로키와 소바집 창가에 나란히 앉아 살얼음이 띄워진 냉소바 한 그릇을 깔끔하게 비웠다.',
+        '식사를 마친 뒤 소바집 주인이 내어준 따뜻한 메밀차를 함께 마시며 느긋하게 이야기를 나누었다.',
+        '단골이 된 두 사람을 알아본 소바집 주인이 면을 넉넉하게 담아주어 기분 좋게 배를 채웠다.'
+      ],
+      beachWalk: [
+        '토도로키와 바닷가 산책로를 나란히 걸으며 잔잔한 파도 소리와 시원한 해풍을 만끽했다.',
+        '산책로 끝자락 바위 벤치에 나란히 앉아 수평선 위로 반짝이는 윤슬을 조용히 바라보았다.',
+        '해안 산책로에 날아든 바닷새들을 구경하며 평소보다 느린 걸음으로 여유롭게 산책했다.'
+      ],
+      hill: [
+        '토도로키와 뒷동산 전망대까지 나란히 걸어 올라가 시원한 산바람을 쐬고 내려왔다.',
+        '뒷동산 벤치에 앉아 농장 밭과 먼 바다 수평선을 내려다보며 평화로운 오후를 보냈다.',
+        '내려오는 경사진 흙길에서 바쿠고가 자연스럽게 토도로키의 손을 잡아주었다.'
+      ],
+      cinema: [
+        '토도로키와 나란히 앉아 [{extra}] 영화를 끝까지 몰입해서 관람했다.',
+        '[{extra}] 상영 내내 토도로키가 팝콘 통을 바쿠고 쪽으로 기울여 두어 편하게 나눠 먹었다.',
+        '극장을 나서며 방금 본 [{extra}]의 인상 깊었던 장면에 대해 토도로키와 감상을 나누었다.'
+      ],
+      drive: [
+        '포르쉐 911 카레라 GTS 조수석에 앉은 토도로키가 시원한 해안 바람을 맞으며 작게 미소 지었다.',
+        '포르쉐 911 카레라 GTS를 몰고 외곽 해안도로를 시원하게 달리다 전망대에 멈춰 바다를 감상했다.',
+        '돌아오는 길에 조수석의 토도로키가 잔잔한 음악을 틀어 드라이브 분위기가 한결 부드러워졌다.'
+      ],
+      home: [
+        '집으로 초대한 토도로키에게 직접 만든 [{extra}] 요리를 대접해 기분 좋게 식사했다.',
+        '바쿠고가 차려낸 [{extra}] 한 그릇을 토도로키가 마지막 한 입까지 깨끗하게 비웠다.',
+        '[{extra}] 식사를 마친 뒤 토도로키가 설거지를 돕겠다며 부엌 옆에 나란히 서서 그릇을 닦았다.'
+      ]
+    };
+
+    /* =========================================================================
+       3. 상태(State) 초기화 및 저장/불러오기
+       ========================================================================= */
+    function createDefaultPlots() {
+      const arr = [];
+      for (let i = 0; i < 8; i++) {
+        arr.push({
+          cropId: null,
+          seedId: null,
+          daysLeft: 0,
+          totalDays: 0,
+          intGain: 1,
+          tendedToday: false
+        });
+      }
+      return arr;
+    }
+
+    function createInitialState() {
+      return {
+        year: 1,
+        seasonIdx: 0,
+        day: 1,
+        ap: 4,
+        maxAp: 4,
+        gold: 500,
+
+        stats: { str: 5, agi: 5, int: 5, luk: 5 },
+
+        affectionLevel: 0,
+        affectionExp: 0,
+        isLover: false,
+        isMarried: false,
+        hasCat: false,
+
+        // 토도로키 취향 메모 기록
+        knownPrefs: {
+          food: false,
+          gem: false,
+          fruit: false,
+          drive: false,
+          movie: false
+        },
+
+        talkedToday: false,
+        giftedToday: false,
+        datedToday: false,
+        ateDishToday: false,
+        lastTalkLine: '',
+
+        plots: createDefaultPlots(),
+
+        mineFloor: 0,
+        mine100Claimed: false,
+
+        // houseLevel: 0(기본 농가), 1(집 1단계 개조), 2(집 2단계 개조)
+        houseLevel: 0,
+
+        upgrades: {
+          fishingRod: false,
+          trowel: false,
+          sword: false,
+          kitchen: false,
+          cinemaFixed: false,
+          car: false
+        },
+
+        discovered: {},
+        seedsBag: { seed_carrot: 2 },
+        bag: {},
+        fridge: {},
+
+        seenStories: [],
+        seenFirstDates: [],
+
+        lastResults: {
+          forage: null,
+          fish: null,
+          mine: null
+        },
+
+        morningNotice: null,
+
+        mainTab: 'home',       // home | work | town | todo
+        homeSub: 'dex',        // dex | bag | kitchen
+        dexFilter: 'all',      // all | crop | fruit | fish | gem | dish
+        workSub: 'farm',       // farm | forage | fish | mine
+        townSub: 'shop',       // shop | grocery | furniture | cinema | car
+
+        logs: [
+          { date: '🌸 봄 1일', text: '💥 할아버지의 농장을 물려받아 폭굉듀밸리에 도착했다! ❄️ 토도로키 탭에서 해안 절벽을 둘러보거나 농사를 시작하자.' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let activeVn = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        const merged = Object.assign(base, parsed);
+        merged.stats = Object.assign(base.stats, parsed.stats || {});
+        merged.upgrades = Object.assign(base.upgrades, parsed.upgrades || {});
+        merged.knownPrefs = Object.assign(base.knownPrefs, parsed.knownPrefs || {});
+        merged.lastResults = Object.assign(base.lastResults, parsed.lastResults || {});
+        if (typeof merged.houseLevel !== 'number') {
+          merged.houseLevel = parsed.upgrades && parsed.upgrades.houseRemodel ? 1 : 0;
+        }
+        if (!Array.isArray(merged.plots) || merged.plots.length !== 8) {
+          const fixed = createDefaultPlots();
+          if (Array.isArray(parsed.plots)) {
+            for (let i = 0; i < Math.min(8, parsed.plots.length); i++) {
+              fixed[i] = Object.assign(fixed[i], parsed.plots[i]);
+            }
+          }
+          merged.plots = fixed;
+        }
+        return merged;
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('저장 실패:', e);
+      }
+    }
+
+    function getSeason() {
+      return SEASONS[state.seasonIdx];
+    }
+
+    function getUnlockedRecipeCount() {
+      const cnt = getDiscoveredCount();
+      return RECIPES.filter(r => cnt >= r.reqDex).length;
+    }
+
+    function isBeachWalkDateUnlocked() {
+      return state.seenStories.includes(4) && state.stats.agi >= 12;
+    }
+
+    function getEdibleBagItems() {
+      return Object.keys(state.bag).filter(id => {
+        const it = CODEX[id];
+        return it && (it.cat === 'dish' || it.cat === 'fruit' || it.cat === 'crop') && it.id !== 'crop_tulip' && it.id !== 'crop_rose' && it.id !== 'crop_sunflower' && state.bag[id] > 0;
+      });
+    }
+
+    /* =========================================================================
+       4. 호감도 0 ~ 10 스토리 이벤트 동적 빌더 (조건·아이템·고양이·스탯 완벽 연동)
+       ========================================================================= */
+    const STORY_META = [
+      { level: 0, title: '🌊 첫만남 이벤트: 해안 절벽에서의 첫만남', place: '바닷가 해안 절벽' },
+      { level: 1, title: '🎣 호감도 1 이벤트: 바닷가에서의 통성명', place: '마을 해변 낚시터' },
+      { level: 2, title: '🍜 호감도 2 이벤트: 소바집에서의 마주침', place: '마을 식당 소바집 앞' },
+      { level: 3, title: '⛏️ 호감도 3 이벤트: 광산에서의 조우', place: '마을 광산 갱도 안' },
+      { level: 4, title: '🏘️ 호감도 4 이벤트: 마을 소개', place: '영화관 · 카센터 · 바닷가 산책로' },
+      { level: 5, title: '🐱 호감도 5 이벤트: 비 오는 날의 길고양이', place: '비 내리는 집 앞 산책길' },
+      { level: 6, title: '🍳 호감도 6 이벤트: 집으로 초대', place: '바쿠고의 집 부엌과 식탁' },
+      { level: 7, title: '🌧️ 호감도 7 이벤트: 그 자식의 아버지', place: '비 내리는 마을 입구 큰길' },
+      { level: 8, title: '💑 호감도 8 이벤트: 바쿠고의 고백', place: '노을 지는 해안 절벽' },
+      { level: 9, title: '🌙 호감도 9 이벤트: 토도로키의 과거사 털어놓기', place: '고요한 밤 바쿠고의 집 마루' },
+      { level: 10, title: '💍 호감도 10 이벤트: 바쿠고의 프로포즈', place: '2층 테라스가 있는 완성된 보금자리' }
+    ];
+
+    function checkStoryRequirements(level) {
+      if (state.seenStories.includes(level)) return { ok: false, reason: '이미 완료한 이벤트입니다.' };
+      if (level > 0 && !state.seenStories.includes(level - 1)) {
+        return { ok: false, reason: `이전 스토리(이벤트 ${level - 1})를 먼저 완료해야 합니다.` };
+      }
+      if (state.affectionLevel < level) {
+        return { ok: false, reason: `❤️ 토도로키 호감도 Lv.${level} 달성 필요` };
+      }
+
+      switch (level) {
+        case 0:
+          return { ok: true, reason: '지금 바로 진행 가능' };
+        case 1:
+          if (!state.upgrades.fishingRod) return { ok: false, reason: '🏪 상점에서 [🎣 낚싯대] 구매 필요' };
+          return { ok: true, reason: '조건 충족' };
+        case 2:
+          if (state.gold < 250) return { ok: false, reason: `💰 보유 골드 250 G 이상 필요 (현재 ${state.gold} G)` };
+          return { ok: true, reason: '조건 충족' };
+        case 3:
+          if (!state.upgrades.sword) return { ok: false, reason: '🏪 상점에서 [🗡️ 칼] 구매 필요' };
+          return { ok: true, reason: '조건 충족' };
+        case 4:
+          return { ok: true, reason: '조건 충족' };
+        case 5:
+          if (!isBeachWalkDateUnlocked()) return { ok: false, reason: '🌊 바닷가 산책로 데이트 해금 필수 (이벤트 4 완료 & ⚡ 민첩 12 이상)' };
+          return { ok: true, reason: '조건 충족' };
+        case 6:
+          if (!state.upgrades.kitchen) return { ok: false, reason: '🪑 가구점에서 [🍳 부엌 증축] 완료 필요' };
+          if (getUnlockedRecipeCount() < 5) return { ok: false, reason: `🍳 요리 레시피 5개 이상 해금 필요 (현재 ${getUnlockedRecipeCount()}개 / 도감 20종 달성 시 5개)` };
+          return { ok: true, reason: '조건 충족' };
+        case 7:
+        case 8:
+        case 9:
+          return { ok: true, reason: '조건 충족' };
+        case 10:
+          if (state.houseLevel < 2) return { ok: false, reason: '🪑 가구점에서 [🏡 집 2단계 개조] 완료 필요' };
+          return { ok: true, reason: '조건 충족' };
+        default:
+          return { ok: false, reason: '' };
+      }
+    }
+
+    function getNextTargetStoryInfo() {
+      for (let lv = 0; lv <= 10; lv++) {
+        if (!state.seenStories.includes(lv)) {
+          const check = checkStoryRequirements(lv);
+          return { level: lv, meta: STORY_META[lv], ok: check.ok, reason: check.reason };
+        }
+      }
+      return null;
+    }
+
+    function buildStoryScenario(level, isReplay) {
+      const meta = STORY_META[level];
+      let turns = [];
+
+      if (level === 0) {
+        turns = [
+          { speaker: '내레이션', text: '할아버지가 남겨둔 농장을 물려받아 도시 생활을 정리하고 내려온 바쿠고 카츠키.\n처음 온 동네 지리를 살피며 돌아다니다가 우연히 바닷가 절벽 위에 오르게 되었다.' },
+          { speaker: '내레이션', text: '시원한 바닷바람을 맞으며 앞으로 농장을 어떻게 일구며 살지 생각을 정리하던 그때—\n문득 절벽 끝자락에 위태롭게 앉아 있는 하얗고 빨간 반반머리 남자애가 눈에 들어왔다.' },
+          { speaker: '바쿠고', text: '(저 녀석, 저런 절벽 끝에서 뭘 하고 앉아 있는 거냐…?)',
+            choices: [
+              { label: '"어이, 위험하게 거기서 뭐하는 거냐!"', bonus: 30, next: 3 },
+              { label: '(아무 말 없이 가만히 쳐다본다)', bonus: 30, next: 4 }
+            ]
+          },
+          { speaker: '내레이션', text: '바쿠고의 우렁찬 목소리가 바닷바람을 가르자, 절벽 끝에 앉아 있던 반반머리 남자애가 어깨를 화들짝 떨며 자리에서 벌떡 일어났다.\n그리고는 대꾸 한마디 없이 뒤도 안 돌아보고 해안길 아래로 재빨리 도망쳐 버렸다.', next: 5 },
+          { speaker: '내레이션', text: '바쿠고가 팔짱을 낀 채 가만히 시선을 두자, 뒤늦게 인기척을 느낀 그가 천천히 뒤를 돌아보았다.\n바쿠고와 눈이 마주친 순간 그는 화들짝 놀라 일어나더니 해안길 아래로 쏜살같이 도망쳐 버렸다.', next: 5 },
+          { speaker: '바쿠고', text: '"……뭐야…?"\n\n바쿠고는 어이없다는 듯 미간을 찌푸리며 그 자식이 도망쳐 사라진 해안길 쪽을 한참 동안 쳐다보았다.\n\n[첫만남 이벤트 완료! ❤️ 토도로키 호감도 Lv.1 달성 — 🎣 낚싯대를 구해 바닷가로 가보자.]', end: true }
+        ];
+      } else if (level === 1) {
+        turns = [
+          { speaker: '내레이션', text: '새로 장만한 낚싯대를 챙겨 들고 바닷가 방파제로 내려온 바쿠고.\n자리를 잡으려던 순간, 저만치 바위 옆에 지난번 해안 절벽에서 도망쳤던 그 반반머리 남자애가 서 있는 것이 보였다.' },
+          { speaker: '바쿠고', text: '"오이!"\n\n뒤에서 짧게 외치자 그 애는 또 퍼뜩 어깨를 떨며 놀라 돌아보았다. 이번엔 도망갈 타이밍을 놓쳤는지 눈을 도륵 굴리다가 작게 입을 열었다.' },
+          { speaker: '토도로키', text: '"……안녕."',
+            choices: [
+              { label: '"지난번엔 사람 보자마자 왜 도망갔냐? 난 언덕 농장 물려받으러 온 바쿠고 카츠키다."', bonus: 22, next: 3 },
+              { label: '"인사는 무슨, 낚싯줄 던질 거니까 한 발짝 옆으로 비켜라. 난 바쿠고 카츠키다. 네 이름은?"', bonus: 18, next: 3 },
+              { label: '"또 도망가나 했다. 도시 정리하고 할아버지 농장 이어받으러 온 바쿠고 카츠키다. 넌 이름이 뭐냐?"', bonus: 25, next: 3 }
+            ]
+          },
+          { speaker: '토도로키', text: '"그땐 아무도 없는 줄 알았다가 갑자기 사람이 있어서 놀랐어. ……난 토도로키 쇼토야. 언덕 위 그 비어 있던 농장에 새로 왔구나."' },
+          { speaker: '바쿠고', text: '"그래, 토도로키 쇼토. 어차피 같은 마을이니까 오가다 마주치면 또 도망이나 치지 마라."' },
+          { speaker: '토도로키', text: '"응, 이제 안 도망갈게. 잘 부탁해, 바쿠고."\n\n[통성명 완료! 이제 토도로키 탭에서 💬 기본 대화, 🎁 선물하기, 📅 데이트 메뉴를 이용할 수 있습니다.]', end: true }
+        ];
+      } else if (level === 2) {
+        turns = [
+          { speaker: '내레이션', text: '마을 상점가를 지나가던 바쿠고는 식당 소바집 간판 앞에 금방이라도 비 맞은 강아지처럼 슬픈 기색으로 우두커니 서 있는 토도로키와 마주쳤다.' },
+          { speaker: '바쿠고', text: '"어이, 토도로키. 식당 문 앞에서 왜 그렇게 세상 다 끝난 얼굴로 서 있냐?"' },
+          { speaker: '토도로키', text: '"……바쿠고. 소바가 너무 먹고 싶어서 걸어왔는데, 문 앞에서 주머니를 보니까 지갑을 집에 놓고 왔어. 그래서 냄새만 조금 맡고 돌아가려던 참이야."',
+            choices: [
+              { label: '💰 돈을 쥐여주고 간다 (150 G 소모)', goldCost: 150, bonus: 20, next: 3 },
+              { label: '🍜 소바를 직접 사준다 (250 G 소모 · 함께 식사하며 추가 대화)', goldCost: 250, bonus: 35, next: 4 }
+            ]
+          },
+          { speaker: '토도로키', text: '"이걸 나한테 빌려주는 거야? ……고마워, 바쿠고. 덕분에 오늘 소바 먹을 수 있겠다. 돈은 다음에 꼭 갚을게!"\n\n[이제 📅 데이트 메뉴에서 🍜 소바집 데이트를 이용할 수 있습니다.]', end: true },
+          { speaker: '내레이션', text: '"청승맞게 냄새만 맡긴 뭘 맡아! 앞장서서 들어가라, 오늘 내가 사줄 테니까."\n\n바쿠고가 등을 떠밀어 함께 소바집 창가 자리에 마주 앉았다. 살얼음이 동동 뜬 냉소바가 나오자 토도로키의 표정이 눈에 띄게 밝아졌다.', next: 5 },
+          { speaker: '토도로키', text: '"정말 고마워, 바쿠고. 네가 사줘서 그런지 평소보다 훨씬 맛있어."',
+            choices: [
+              { label: '"소바 말고도 네가 제일 좋아하는 음식이 이거냐?" (음식 취향 파악)', prefKey: 'food', bonus: 12, next: 6 },
+              { label: '"넌 과일 같은 건 뭐 좋아하냐? 농장이나 숲에 널렸는데." (제철 과일 취향 파악)', prefKey: 'fruit', bonus: 12, next: 7 },
+              { label: '"광산 내려가면 보석이 꽤 나오던데, 넌 어떤 보석이 마음에 드냐?" (보석 취향 파악)', prefKey: 'gem', bonus: 12, next: 8 }
+            ]
+          },
+          { speaker: '토도로키', text: '"응. 내가 세상에서 제일 좋아하는 음식이 바로 차가운 [🍜 수제 냉소바]야. 매일 먹어도 절대 안 질릴 정도거든."\n\n[📝 취향 파악: 토도로키의 최애 음식은 🍜 수제 냉소바! 소바집 데이트도 해금되었습니다.]', end: true },
+          { speaker: '토도로키', text: '"제철에 딴 과일은 다 좋아하지만, 그중에서도 여름에 잘 익은 달콤한 [🍑 백도 복숭아]를 제일 좋아해. 시원하게 식혀 먹으면 최고거든."\n\n[📝 취향 파악: 토도로키의 최애 과일은 🍑 백도 복숭아(제철 과일)! 소바집 데이트도 해금되었습니다.]', end: true },
+          { speaker: '토도로키', text: '"보석이라면…… 광산 아주 깊은 곳에서만 나온다는 투명하고 푸른빛의 [💎 아이스 다이아몬드]를 제일 좋아해. 얼음 결정처럼 맑아서 보고 있으면 마음이 차분해져."\n\n[📝 취향 파악: 토도로키의 최애 보석은 💎 아이스 다이아몬드! 소바집 데이트도 해금되었습니다.]', end: true }
+        ];
+      } else if (level === 3) {
+        const edibles = getEdibleBagItems();
+        const hasFood = isReplay || edibles.length > 0;
+        const firstFoodId = edibles[0] || null;
+        const foodLabelName = isReplay
+          ? '가방 속 음식'
+          : (firstFoodId ? `${CODEX[firstFoodId].icon} ${CODEX[firstFoodId].name}` : '음식 없음');
+
+        turns = [
+          { speaker: '내레이션', text: '새로 장만한 칼을 차고 광산 갱도 아래로 내려간 바쿠고.\n어두운 바위 벽 모퉁이를 돌던 순간, 바닥에 힘없이 쓰러져 기절해 있는 토도로키를 발견했다!' },
+          { speaker: '바쿠고', text: '"어이, 토도로키!! 정신 차려 봐, 왜 이런 데 쓰러져 있는 거냐!"' },
+          { speaker: '토도로키', text: '어깨를 흔들어 깨우자 토도로키가 힘겹게 눈을 떴다. 그와 동시에 조용한 갱도 안에 꼬르륵거리는 배꼽시계 소리가 울렸다.\n\n"……바쿠고? 반짝이는 광석이 보이길래 구경하다가…… 아침부터 아무것도 안 먹었더니 배고파서 기절했나 봐……."',
+            choices: [
+              {
+                label: hasFood
+                  ? `🍱 가방에 있는 음식을 꺼내 먹인다 (${foodLabelName} 1개 사용)`
+                  : '🍱 가방에 있는 음식을 먹인다 (현재 가방에 먹을 수 있는 요리·과일·작물이 없습니다)',
+                disabled: !hasFood,
+                consumeItemId: isReplay ? null : firstFoodId,
+                bonus: 45,
+                next: 3
+              },
+              { label: '💧 수통의 물을 먹이며 정신을 차리게 한다', bonus: 18, next: 4 }
+            ]
+          },
+          { speaker: '토도로키', text: '"……맛있다. 기운이 금방 돌아오는 것 같아. 광산 한복판에서 네가 준 걸 먹게 될 줄은 몰랐어. 살려줘서 고마워, 바쿠고."', next: 5 },
+          { speaker: '토도로키', text: '"시원한 물 마시니까 어지러운 게 좀 가셨어. 끼니 거르고 들어왔다가 너한테 큰 폐를 끼쳤네……."', next: 5 },
+          { speaker: '바쿠고', text: '"빈속으로 위험하게 광산엔 왜 기어들어 와서 사람 놀라게 만드냐! 아직 다리 후들거릴 텐데 당장 나가자."',
+            choices: [
+              { label: '🏠 우리 집(농장)으로 데려와 편히 쉬게 한다', bonus: 30, next: 6 },
+              { label: '🚶 토도로키의 집 앞까지 부축해 데려다준다', bonus: 18, next: 7 }
+            ]
+          },
+          { speaker: '토도로키', text: '바쿠고의 단단한 등에 업히다시피 부축받아 농장 마루에 누운 토도로키가 희미하게 미소 지었다.\n\n"네 집, 햇볕 냄새가 나서 마음이 놓인다. 오늘 네가 발견해 줘서 정말 다행이야, 바쿠고."', end: true },
+          { speaker: '토도로키', text: '집 앞 골목까지 바쿠고의 어깨에 기댄 채 걸어온 토도로키가 돌아서서 고개를 꾸벅 숙였다.\n\n"집 앞까지 부축해 줘서 고마워. 들어가서 밥 꼭 챙겨 먹을게, 바쿠고."', end: true }
+        ];
+      } else if (level === 4) {
+        turns = [
+          { speaker: '내레이션', text: '맑은 오후, 마을에 이사 온 지 얼마 안 된 바쿠고를 위해 토도로키가 마을 곳곳을 직접 안내해 주겠다며 찾아왔다.' },
+          { speaker: '토도로키', text: '"먼저 여긴 마을 영화관이야. 예전엔 상영을 자주 했대는데 지금은 문짝이랑 영사기가 망가져서 닫혀 있어. 힘 센 사람이 수리만 하면 다시 영화를 볼 수 있을 텐데."' },
+          { speaker: '토도로키', text: '"그러고 보니 바쿠고, 만약 이 영화관이 고쳐지면 넌 어떤 영화를 제일 좋아해?"',
+            choices: [
+              { label: '"화려하게 다 때려 부수는 블록버스터 액션 영화지."', prefKey: 'movie', bonus: 15, next: 3 },
+              { label: '"소란스러운 것보단 조용하고 신비로운 심해 다큐나 미스터리 영화."', prefKey: 'movie', bonus: 42, next: 4 },
+              { label: '"아무 생각 없이 웃을 수 있는 코미디 영화."', prefKey: 'movie', bonus: 15, next: 3 }
+            ]
+          },
+          { speaker: '토도로키', text: '"너다운 취향이네. 난 조용하고 신비로운 심해 다큐멘터리 같은 영화를 좋아하거든. 나중에 영화관이 고쳐지면 서로 좋아하는 걸 번갈아 보러 오자."', next: 5 },
+          { speaker: '토도로키', text: '토도로키의 두 눈이 반갑게 반짝였다.\n\n"정말? 나도 조용하고 신비로운 심해 기록 영화를 제일 좋아해. 너랑 영화 취향까지 똑같을 줄은 몰랐어. 영화관 고쳐지면 꼭 제일 먼저 같이 보러 오자!"', next: 5 },
+          { speaker: '토도로키', text: '"그리고 저쪽 큰길 끝에 있는 게 카센터야. 돈이 꽤 많이 들긴 하지만 차를 살 수 있어. ……난 차 타고 바닷바람 맞으며 드라이브하는 걸 정말 좋아하거든."', next: 6 },
+          { speaker: '토도로키', text: '"마지막으로 여기가 내가 아끼는 [🌊 바닷가 산책로]야. 바위턱이 좀 있어서 발걸음이 민첩해야 오기 편하지만, 언제든 나랑 산책 데이트하러 오고 싶을 때 말해줘."\n\n[📝 마을 안내 완료: 영화관 수리 정보, 카센터 차량 & 토도로키의 드라이브 취향, 그리고 🌊 바닷가 산책로 데이트 조건이 공개되었습니다!]', prefKey: 'drive', end: true }
+        ];
+      } else if (level === 5) {
+        const canAdopt = isReplay || state.houseLevel >= 1;
+        const hasKitchen = isReplay || state.upgrades.kitchen;
+
+        turns = [
+          { speaker: '내레이션', text: '추적추적 비가 내리는 날, 우산을 쓰고 집 앞 산책길을 걷던 바쿠고는 풀숲 쪽에서 가냘픈 아기 고양이 울음소리를 들었다.\n비에 젖어 추울까 봐 서둘러 풀숲 옆을 살피러 간 바쿠고는, 그 옆에 비를 고스란히 맞으며 쪼그려 앉아 고양이를 손으로 가려주고 있는 토도로키를 발견했다.' },
+          { speaker: '바쿠고', text: '(이 바보 같은 녀석이 자기 어깨 다 젖는 줄도 모르고 고양이만 가려주고 앉아 있네…!)',
+            choices: [
+              { label: '☂️ 말없이 다가가 고양이와 토도로키 머리 위로 우산을 씌워준다', bonus: 35, next: 2 },
+              { label: '🌂 토도로키에게 "우산 써!"라고 우산을 건네준다', bonus: 22, next: 3 }
+            ]
+          },
+          { speaker: '토도로키', text: '빗소리가 멎어 고개를 든 토도로키와 우산을 기울여 쥔 바쿠고의 시선이 마주쳤다.\n\n"……바쿠고. 네 어깨 쪽이 비에 젖잖아. 고마워……."', next: 4 },
+          { speaker: '토도로키', text: '"어, 바쿠고…… 나한테 우산 주면 넌 어떡하려고. 이리 가까이 와, 같이 쓰자."', next: 4 },
+          { speaker: '토도로키', text: '작게 떨고 있는 아기 고양이를 내려다보며 토도로키가 걱정스러운 목소리로 중얼거렸다.\n\n"어미도 안 보이고 비까지 계속 오는데…… 이 고양이 어떡하지. 내가 머무는 방은 사정상 동물을 들일 수가 없어서……."',
+            choices: [
+              {
+                label: canAdopt
+                  ? '🐱 "내가 데려가서 키우겠다." (🏠 집 1단계 개조 완료 — 호감도 대폭 상승!)'
+                  : '🔒 "내가 데려가서 키우겠다." (🪑 가구점에서 [🏠 집 1단계 개조] 완료 시 선택 가능)',
+                disabled: !canAdopt,
+                adoptCat: true,
+                bonus: 65,
+                next: 5
+              },
+              { label: '📦 "비 안 맞는 헛간 처마 밑에 따뜻한 임시 거처를 만들어주자."', bonus: 20, next: 6 }
+            ]
+          },
+          { speaker: '토도로키', text: '토도로키의 얼굴이 빗속에서도 환하게 밝아졌다.\n\n"정말 네가 키워줄 거야?! 다행이다…… 바쿠고 너라면 분명 세상에서 제일 따뜻하게 잘 돌봐줄 거야. 앞으로 나도 자주 보러 가도 돼?"', next: hasKitchen ? 7 : 9 },
+          { speaker: '토도로키', text: '"응, 마른 수건이랑 상자 깔아주면 비는 피할 수 있겠다. 같이 챙겨줘서 정말 고마워, 바쿠고."', next: hasKitchen ? 7 : 9 },
+          { speaker: '바쿠고', text: '비에 젖은 토도로키의 소매 끝이 차갑게 식어 있는 것이 눈에 들어왔다. (마침 집에 증축해 둔 부엌이 있다.)',
+            choices: [
+              { label: '🍲 "비 맞아서 추울 텐데 우리 집에 들러서 따뜻한 걸 먹고 가라." (부엌 보유 특별 선택지)', bonus: 30, next: 8 },
+              { label: '🏠 "감기 걸리기 전에 얼른 들어가서 쉬어라."', bonus: 10, next: 9 }
+            ]
+          },
+          { speaker: '토도로키', text: '"……그럴까. 네가 끓여주는 따뜻한 국물이라면 몸이 금방 녹을 것 같아. 실례할게, 바쿠고."', end: true },
+          { speaker: '토도로키', text: '"응, 너도 비 맞았으니까 따뜻한 물로 꼭 씻어. 오늘 정말 고마웠어, 바쿠고."', end: true }
+        ];
+      } else if (level === 6) {
+        const catTurnText = (state.hasCat || isReplay)
+          ? '현관문을 열고 들어선 토도로키의 발치로 지난번 비 오는 날 데려온 고양이가 야옹거리며 달려 나왔다.\n\n"안녕, 그동안 훨씬 건강해졌네. 바쿠고가 매일 맛있는 거 챙겨줬구나?"\n\n고양이의 턱 밑을 다정하게 쓰다듬어 준 토도로키가 미소를 띤 채 부엌 식탁으로 다가왔다.'
+          : '깔끔하게 정돈된 부엌 식탁에 앉은 토도로키가 조리대 앞에 선 바쿠고를 기대 가득한 눈으로 바라보았다.\n\n"네가 직접 요리하는 모습을 가까이서 보는 건 처음이라 기대돼."';
+
+        turns = [
+          { speaker: '내레이션', text: '부엌 시설과 요리 실력을 든든하게 갖춘 어느 날, 바쿠고는 토도로키를 정식으로 집에 초대해 직접 식사를 만들어 주기로 했다.' },
+          { speaker: '토도로키', text: catTurnText },
+          { speaker: '바쿠고', text: '"기다리고 있어라, 금방 만들어 줄 테니까. 오늘 메뉴는 이걸로 간다!"',
+            choices: [
+              { label: '🍜 살얼음 동동 띄운 [수제 냉소바]', bonus: 65, next: 3 },
+              { label: '🐟 담백하고 노릇하게 구운 [연어 소금구이]', bonus: 42, next: 4 },
+              { label: '🍓 달콤하고 향긋한 [계절 과일 타르트]', bonus: 40, next: 5 },
+              { label: '🍲 얼얼하게 불맛을 낸 [특제 매운 마파두부]', bonus: 25, next: 6 }
+            ]
+          },
+          { speaker: '토도로키', text: '식탁 위에 갓 뽑아낸 듯 탱글한 수제 냉소바가 놓이자 토도로키의 눈이 휘둥그레졌다.\n한 젓가락 크게 맛본 토도로키가 진심으로 감탄하며 그릇을 단숨에 비워냈다.\n\n"……바쿠고, 내가 지금까지 먹어본 모든 소바 중에서 네가 해준 이 소바가 압도적으로 제일 맛있어. 매일 네 집에서 밥 먹고 싶을 정도야."', end: true },
+          { speaker: '토도로키', text: '"껍질은 바삭하고 속살은 촉촉해서 간이 딱 맞아. 따끈한 밥이랑 먹으니까 속이 든든해진다. 정말 맛있어, 바쿠고."', end: true },
+          { speaker: '토도로키', text: '"과일이 신선하고 크림도 너무 달지 않아서 자꾸 손이 가네. 네가 이런 섬세한 디저트까지 잘 만들 줄은 몰랐어. 고마워."', end: true },
+          { speaker: '토도로키', text: '"헉…… 꽤 맵네. 그래도 입안이 얼얼한데 자꾸 당기는 맛이야. 네가 좋아하는 매운맛이 이런 거구나. 물 한 컵만 더 줘, 끝까지 다 먹을게!"\n\n[이제 📅 데이트 메뉴의 🏠 집으로 초대 데이트를 언제든 이용할 수 있습니다!]', end: true }
+        ];
+      } else if (level === 7) {
+        const canStr = isReplay || state.stats.str >= 25;
+        const canAgi = isReplay || state.stats.agi >= 25;
+        const canInt = isReplay || state.stats.int >= 25;
+
+        turns = [
+          { speaker: '내레이션', text: '차가운 비가 쏟아지던 날 저녁, 볼일을 마치고 귀가하던 바쿠고는 마을 입구 큰길 쪽에서 거친 실랑이 소리가 들려오는 것을 느끼고 발걸음을 재촉했다.' },
+          { speaker: '내레이션', text: '빗줄기 너머로 검은 승용차 옆에서 사나운 인상의 덩치 큰 아저씨가 토도로키의 팔목을 우악스럽게 움켜쥐고 억지로 차 안으로 끌고 가려 하고 있었다.\n토도로키는 빗물에 젖은 채 싫다고 소리치며 안간힘을 써서 버티고 있었다.' },
+          { speaker: '토도로키', text: '"싫다고 했잖아요! 이거 놔요, 난 그 집으로 안 돌아가……!"\n\n버티던 도중 빗속에 서 있는 바쿠고와 눈이 마주친 순간, 토도로키의 흔들리는 눈동자가 애처롭게 바쿠고를 바라보았다.' },
+          { speaker: '그 자식의 아버지', text: '토도로키의 시선을 따라 바쿠고의 존재를 눈치챈 사내가 매섭고 위압적인 눈으로 바쿠고를 노려보며 낮게 으르렁거렸다.\n\n"남의 가족사에 끼어들지 마."',
+            choices: [
+              { label: '……아무말도 하지 않는다', bonus: 10, next: 4 },
+              {
+                label: canStr
+                  ? '💪 아저씨를 밀쳐낸다 (힘 25 이상 충족)'
+                  : `🔒 아저씨를 밀쳐낸다 (💪 힘 25 이상 필요 · 현재 ${state.stats.str})`,
+                disabled: !canStr,
+                bonus: 55,
+                next: 5
+              },
+              {
+                label: canAgi
+                  ? '🏃 토도로키를 데리고 도망친다 (민첩 25 이상 충족 · 호감도 최대 상승)'
+                  : `🔒 토도로키를 데리고 도망친다 (⚡ 민첩 25 이상 필요 · 현재 ${state.stats.agi})`,
+                disabled: !canAgi,
+                bonus: 90,
+                next: 6
+              },
+              {
+                label: canInt
+                  ? '🧠 "뭐야 넌. 경찰을 부르겠어. 미친 싸이코새끼가.." (지력 25 이상 충족)'
+                  : `🔒 "뭐야 넌. 경찰을 부르겠어. 미친 싸이코새끼가.." (🧠 지력 25 이상 필요 · 현재 ${state.stats.int})`,
+                disabled: !canInt,
+                bonus: 60,
+                next: 7
+              }
+            ]
+          },
+          { speaker: '내레이션', text: '위압적인 기세에 바쿠고가 순간 입을 다물고 멈칫한 사이, 소란을 듣고 우산을 들고 뛰어나온 마을 어른들이 몰려들었다.\n바쿠고도 뒤늦게 앞으로 나서서 차 문을 가로막았고, 사람들의 시선이 모이자 사내는 혀를 차며 차를 몰고 떠났다.\n\n토도로키는 창백한 얼굴로 소매를 쥔 채 작게 고맙다고 중얼거렸다.', end: true },
+          { speaker: '바쿠고', text: '바쿠고는 거침없이 성큼 다가가 단련된 완력으로 사내의 팔을 정면에서 거칠게 밀쳐내고 토도로키를 자신의 등 뒤로 완전히 감싸 막아섰다.\n\n"가족사는 무슨 개소리야! 본인이 싫다고 소리 지르는 거 귀에 안 박히냐?! 한 번만 더 내 눈앞에서 손댔다간 가만 안 둔다!"\n\n한 치도 밀리지 않는 완력과 살기 어린 기세에 사내는 굳은 얼굴로 손을 거두더니 차를 돌려 마을을 빠져나갔다. 등 뒤에서 바쿠고의 옷자락을 꽉 쥔 토도로키의 손이 서서히 진정되었다.', end: true },
+          { speaker: '바쿠고', text: '바쿠고는 사내가 우산을 고쳐 쥐는 찰나의 빈틈을 번개처럼 파고들어 사내의 손을 쳐내자마자 토도로키의 손목을 단단히 낚아챘다.\n\n"토도로키, 내 손 꽉 잡아라— 뛴다!!"\n\n차도 못 들어오는 빗속의 좁은 해안 샛길로 전속력으로 질주해 추격을 완전히 따돌린 두 사람은 비를 피할 수 있는 바위 처마 아래에 멈춰 섰다.\n가쁜 숨을 몰아쉬던 토도로키가 맞잡은 바쿠고의 손을 놓지 않은 채 벅차오른 목소리로 말했다.\n\n"……네가 내 손 잡고 달려주는데, 무섭지가 않고 가슴이 막 뛰었어. 구해줘서 고마워, 바쿠고……!"', end: true },
+          { speaker: '바쿠고', text: '바쿠고는 휴대폰을 꺼내 차 번호판과 사내를 정확히 비추며 서늘하고 또렷한 목소리로 일갈했다.\n\n"뭐야 넌. 경찰을 부르겠어. 미친 싸이코새끼가.. 다 큰 성인이 거부하는데 폭력으로 차에 끌고 타려는 거, 가족사가 아니라 납치 현행범이다. 번호판이랑 얼굴 다 찍혔으니까 지금 당장 꺼질래, 아니면 순찰차 불러줄까?"\n\n한 치의 빈틈도 없는 냉혹한 정곡에 사내는 인상을 구기며 차에 올라타 그대로 마을을 떠났다. 토도로키는 안도감에 다리가 풀린 듯 바쿠고의 어깨에 이마를 기댔다.', end: true }
+        ];
+      } else if (level === 8) {
+        turns = [
+          { speaker: '내레이션', text: '비 온 뒤 맑게 갠 저녁, 노을빛이 바다를 붉게 물들이는 해안 절벽 위에 바쿠고와 토도로키가 나란히 섰다. 두 사람이 처음 마주쳤던 바로 그 장소였다.' },
+          { speaker: '토도로키', text: '"여기서 처음 너랑 마주쳤을 땐 놀라서 도망쳤었는데…… 이제는 무슨 일이 생겨도 제일 먼저 네 얼굴이 떠올라."' },
+          { speaker: '바쿠고', text: '바쿠고는 바다를 향하던 시선을 돌려 토도로키를 똑바로 마주 보며 한 걸음 다가섰다.\n\n"토도로키 쇼토. 빙빙 돌려 말하는 거 내 성격에 안 맞으니까 똑똑히 들어라."',
+            choices: [
+              { label: '"난 네가 좋다. 누구한테도 안 뺏기고 내 옆에 두고 싶을 만큼 좋아한다. 나랑 사귀자, 쇼토."', lover: true, bonus: 40, next: 3 },
+              { label: '"처음 절벽에서 봤을 때부터 지금까지 내 머릿속엔 온통 너뿐이다. 내 연인이 되어라, 쇼토."', lover: true, bonus: 40, next: 3 }
+            ]
+          },
+          { speaker: '토도로키', text: '잠시 눈을 크게 떴던 토도로키의 볼이 노을빛보다 붉게 물들더니, 이내 맑고 다정한 미소가 번졌다. 토도로키가 먼저 다가와 바쿠고의 두 손을 꼭 마주 잡았다.\n\n"……나도 좋아해, 카츠키. 너와 같은 마음이라는 게 믿기지 않을 만큼 기뻐. 오늘부터 잘 부탁해."\n\n[💑 토도로키 쇼토와 정식 연인 관계가 되었습니다!]', end: true }
+        ];
+      } else if (level === 9) {
+        turns = [
+          { speaker: '내레이션', text: '풀벌레 소리만 조용히 들리는 깊은 밤, 바쿠고의 집 마루에서 따뜻한 차를 마시던 토도로키가 오랫동안 숨겨왔던 자신의 과거를 조용히 꺼내 놓았다.' },
+          { speaker: '토도로키', text: '"카츠키…… 나 사실은 도시에서 꽤 이름 알려진 부잣집 아들이었어. 지난번 마을 입구까지 찾아왔던 그 사람이 내 아버지야."' },
+          { speaker: '토도로키', text: '"겉으로는 남부러울 것 없는 집처럼 보였지만, 안에서는 아버지의 강압과 가정폭력이 끊이지 않았어. 숨이 막혀서 더는 견딜 수가 없어서…… 모든 걸 버리고 아무도 날 모르는 이 바닷가 마을로 도망쳐 온 거였어."' },
+          { speaker: '토도로키', text: '토도로키가 바쿠고의 어깨에 조용히 머리를 기댄 채 살짝 떨리는 목소리로 속삭였다.\n\n"믿겨지지 않아…… 지금 이렇게 네 옆에 있는 게 너무 좋아. 다시는 그 집으로 돌아가기 싫어. 계속 이 마을에서, 카츠키 너와 함께 있고 싶어."',
+            choices: [
+              { label: '말없이 토도로키를 품에 꽉 끌어안으며 등을 토닥여준다', bonus: 45, next: 4 },
+              { label: '"돌아갈 필요 없다. 네 집도, 네 편도 이제 전부 여기 있으니까 평생 내 옆에 있어라."', bonus: 50, next: 4 }
+            ]
+          },
+          { speaker: '토도로키', text: '"……응. 네 품에 안겨 있으니까 무서웠던 기억이 전부 멀어지는 것 같아. 내 과거까지 받아줘서 정말 고마워, 카츠키."', end: true }
+        ];
+      } else if (level === 10) {
+        turns = [
+          { speaker: '내레이션', text: '2층 공간과 바다가 내려다보이는 넓은 테라스까지 완벽하게 2단계 증축을 마친 바쿠고의 집.\n별빛이 쏟아지는 테라스로 토도로키를 부른 바쿠고는 주머니 속에서 정성껏 준비한 반지 케이스를 꺼냈다.' },
+          { speaker: '토도로키', text: '"카츠키, 2층 테라스에서 내려다보는 밤바다가 정말 예쁘다. 집도 이렇게 넓고 멋지게 완성됐네."' },
+          { speaker: '바쿠고', text: '"이 집을 왜 이렇게까지 넓히고 고쳤는지 아직도 모르겠냐, 쇼토."\n\n바쿠고가 토도로키 앞에 정면으로 마주 서서 반짝이는 반지가 담긴 상자를 열어 내밀었다.',
+            choices: [
+              { label: '"네가 돌아갈 곳은 이제 평생 이 집 하나뿐이다. 나랑 결혼해라, 쇼토."', marry: true, bonus: 0, next: 3 },
+              { label: '"봄부터 겨울까지 앞으로의 모든 계절을 이 집에서 나랑 함께 살자. 결혼하자, 쇼토."', marry: true, bonus: 0, next: 3 }
+            ]
+          },
+          { speaker: '토도로키', text: '반지를 바라보던 토도로키의 눈가에 투명한 물기가 어리더니, 이내 세상에서 가장 행복하고 환한 미소가 피어올랐다.\n\n"응……! 당연하지, 카츠키. 평생 이 집에서, 네 옆에서 함께 살아갈게. 사랑해, 카츠키."' },
+          { speaker: '내레이션', text: '바쿠고가 토도로키의 왼손 약지에 반지를 끼워주고 깊이 끌어안았다. 할아버지의 작은 농장에서 시작된 두 사람의 사계절은 이제 영원한 보금자리가 되었다.\n\n[💍 프로포즈 대단원 달성! 마을 축하금 💰 5,000 G가 지급되었습니다. 이후에도 농장 경영, 데이트, 86종 수집 도감 완성을 자유롭게 이어갈 수 있습니다!]', end: true }
+        ];
+      }
+
+      return {
+        level,
+        id: `story_${level}`,
+        title: meta.title,
+        place: meta.place,
+        turns
+      };
+    }
+
+    /* =========================================================================
+       5. 공통 유틸리티 (로그, 토스트, 확인 모달, 도감, 호감도)
+       ========================================================================= */
+    function addLog(text) {
+      const s = getSeason();
+      state.logs.unshift({ date: `${s.icon} ${s.name} ${state.day}일`, text });
+      if (state.logs.length > 35) state.logs.pop();
+      saveState();
+      renderCompactLogs();
+    }
+
+    function renderCompactLogs() {
+      const box = document.getElementById('compactLogBox');
+      if (!box) return;
+      if (!state.logs.length) {
+        box.innerHTML = '<div class="text-stone-400">기록된 활동이 없습니다.</div>';
+        return;
+      }
+      box.innerHTML = state.logs.map(item => `
+        <div class="whitespace-normal leading-relaxed pb-0.5 border-b border-stone-800/70 last:border-b-0">
+          <span class="text-amber-400 font-bold mr-1.5">[${item.date}]</span><span>${item.text}</span>
+        </div>
+      `).join('');
+      box.scrollTop = 0;
+    }
+
+    function showToast(text) {
+      const area = document.getElementById('toastArea');
+      const el = document.createElement('div');
+      el.className = 'px-3.5 py-2.5 rounded-lg bg-stone-900 text-stone-100 border border-amber-500 text-xs font-bold shadow-lg whitespace-normal leading-snug';
+      el.textContent = text;
+      area.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, 2300);
+    }
+
+    function openConfirmModal(title, desc, okLabel, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      const btn = document.getElementById('confirmOkBtn');
+      btn.textContent = okLabel;
+      btn.onclick = () => {
+        closeConfirmModal();
+        onOk();
+      };
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openResetConfirm() {
+      openConfirmModal(
+        '⚠️ 데이터 초기화',
+        '현재 진행 중인 골드, 능력치, 수집 도감, 시설, 토도로키 호감도 데이터가 모두 초기화됩니다.\n정말 초기화하시겠습니까?',
+        '초기화',
+        () => {
+          localStorage.removeItem(SAVE_KEY);
+          state = createInitialState();
+          renderAll();
+          showToast('데이터가 초기화되었습니다.');
+        }
+      );
+    }
+
+    function useAp(amount) {
+      if (state.ap < amount) {
+        showToast(`행동력이 부족합니다! (필요 행동력: ${amount})`);
+        return false;
+      }
+      state.ap -= amount;
+      return true;
+    }
+
+    function getDiscoveredCount() {
+      return Object.keys(state.discovered).filter(id => CODEX[id] && state.discovered[id]).length;
+    }
+
+    function unlockCodex(itemId) {
+      if (!CODEX[itemId] || state.discovered[itemId]) return false;
+      const before = getDiscoveredCount();
+      state.discovered[itemId] = true;
+      const after = getDiscoveredCount();
+
+      RECIPES.forEach(r => {
+        if (before < r.reqDex && after >= r.reqDex) {
+          addLog(`📚 수집 도감 ${r.reqDex}종 달성! 새 요리 레시피 [${r.icon} ${r.name}] 해금!`);
+          showToast(`🍳 새 레시피 해금: ${r.icon} ${r.name}`);
+        }
+      });
+      return true;
+    }
+
+    function addBag(itemId, qty = 1) {
+      if (!state.bag[itemId]) state.bag[itemId] = 0;
+      state.bag[itemId] += qty;
+      let isNew = false;
+      if (state.bag[itemId] <= 0) {
+        delete state.bag[itemId];
+      } else {
+        isNew = unlockCodex(itemId);
+      }
+      return isNew;
+    }
+
+    function getBagQty(itemId) {
+      return state.bag[itemId] || 0;
+    }
+
+    function addSeed(seedId, qty = 1) {
+      if (!state.seedsBag[seedId]) state.seedsBag[seedId] = 0;
+      state.seedsBag[seedId] += qty;
+      if (state.seedsBag[seedId] <= 0) delete state.seedsBag[seedId];
+    }
+
+    function getSeedQty(seedId) {
+      return state.seedsBag[seedId] || 0;
+    }
+
+    function addFridge(ingId, qty = 1) {
+      if (!state.fridge[ingId]) state.fridge[ingId] = 0;
+      state.fridge[ingId] += qty;
+      if (state.fridge[ingId] <= 0) delete state.fridge[ingId];
+    }
+
+    function getFridgeQty(ingId) {
+      return state.fridge[ingId] || 0;
+    }
+
+    function getRarityBadgeHtml(rarity) {
+      const map = {
+        '일반': 'bg-stone-200 text-stone-700',
+        '고급': 'bg-emerald-100 text-emerald-800',
+        '희귀': 'bg-sky-100 text-sky-800',
+        '전설': 'bg-amber-200 text-amber-950'
+      };
+      const cls = map[rarity] || 'bg-stone-200 text-stone-700';
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${cls}">${rarity}</span>`;
+    }
+
+    function getReqExp(lv) {
+      return AFFECTION_THRESHOLDS[lv] || 700;
+    }
+
+    function getHouseTitle() {
+      if (state.houseLevel >= 2) return '🏡 집 2단계 개조';
+      if (state.houseLevel === 1) return '🏠 집 1단계 개조';
+      return '🏚️ 기본 농가';
+    }
+
+    function triggerPendingStoryFromHeader() {
+      const nextInfo = getNextTargetStoryInfo();
+      state.mainTab = 'todo';
+      renderAll();
+      if (nextInfo && nextInfo.ok) {
+        openStoryEvent(nextInfo.level, false);
+      }
+    }
+
+    // 호감도 경험치 상승 및 자동 레벨업 처리
+    function addAffection(amount, reasonText = '') {
+      if (amount <= 0) return;
+      state.affectionExp += amount;
+
+      let leveledUp = false;
+      while (state.affectionLevel < 10) {
+        const req = getReqExp(state.affectionLevel);
+        if (state.affectionExp >= req) {
+          state.affectionExp -= req;
+          state.affectionLevel += 1;
+          leveledUp = true;
+        } else {
+          break;
+        }
+      }
+      if (state.affectionLevel >= 10) {
+        state.affectionExp = 0;
+      }
+
+      if (reasonText) {
+        showToast(`❤️ ${reasonText} (호감도 +${amount})`);
+      }
+      if (leveledUp) {
+        addLog(`❤️ 토도로키 호감도 Lv.${state.affectionLevel} 달성!`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. 💤 잠자기 및 날짜 전환 (반드시 첫 번째 탭 🏠 집으로 자동 이동)
+       ========================================================================= */
+    function sleepNextDay() {
+      state.day += 1;
+      let seasonChanged = false;
+      if (state.day > DAYS_PER_SEASON) {
+        state.day = 1;
+        state.seasonIdx = (state.seasonIdx + 1) % 4;
+        seasonChanged = true;
+        if (state.seasonIdx === 0) state.year += 1;
+      }
+
+      state.ap = state.maxAp;
+      state.talkedToday = false;
+      state.giftedToday = false;
+      state.datedToday = false;
+      state.ateDishToday = false;
+
+      const curSeason = getSeason();
+      let readyCrops = 0;
+      let witheredCrops = 0;
+
+      state.plots.forEach(p => {
+        p.tendedToday = false;
+        if (p.cropId) {
+          if (seasonChanged) {
+            witheredCrops += 1;
+            p.cropId = null;
+            p.seedId = null;
+            p.daysLeft = 0;
+            p.totalDays = 0;
+          } else {
+            if (p.daysLeft > 0) p.daysLeft -= 1;
+            if (p.daysLeft === 0) readyCrops += 1;
+          }
+        }
+      });
+
+      const notes = [];
+      if (seasonChanged) notes.push(`계절이 ${curSeason.name}(으)로 바뀌었습니다`);
+      if (witheredCrops > 0) notes.push(`계절 변화로 미수확 작물 ${witheredCrops}칸이 시들었습니다`);
+      if (readyCrops > 0) notes.push(`수확 가능한 작물이 ${readyCrops}칸 있습니다`);
+
+      state.morningNotice = `다음 날이 되었습니다. — ${state.year}년차 ${curSeason.name} ${state.day}일` + (notes.length ? ` (${notes.join(' · ')})` : '');
+
+      // 반드시 첫 번째 탭인 🏠 집 화면으로 자동 이동
+      state.mainTab = 'home';
+
+      addLog(`다음 날이 되었습니다. — ${state.year}년차 ${curSeason.name} ${state.day}일 (행동력 4/4 회복)`);
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function dismissMorningBanner() {
+      state.morningNotice = null;
+      saveState();
+      renderAll();
+    }
+
+    /* =========================================================================
+       7. [탭 1: 🏠 집] 수집 도감 / 가방 / 부엌
+       ========================================================================= */
+    function sellItem(itemId, mode) {
+      const held = getBagQty(itemId);
+      if (held <= 0) return;
+      const info = CODEX[itemId];
+      if (!info) return;
+
+      const qty = mode === 'all' ? held : 1;
+      const totalG = info.sellPrice * qty;
+      addBag(itemId, -qty);
+      state.gold += totalG;
+
+      addLog(`💰 [${info.icon} ${info.name}] ${qty}개 판매 (+${totalG.toLocaleString()} G)`);
+      showToast(`💰 ${info.icon} ${info.name} ${qty}개 판매 (+${totalG.toLocaleString()} G)`);
+      saveState();
+      renderAll();
+    }
+
+    function sellBulkByType(mode) {
+      let totalG = 0;
+      let totalCnt = 0;
+
+      Object.keys(state.bag).forEach(id => {
+        const info = CODEX[id];
+        const qty = state.bag[id];
+        if (!info || qty <= 0) return;
+
+        if (mode === 'fish_crop' && (info.cat === 'fish' || info.cat === 'crop')) {
+          totalG += info.sellPrice * qty;
+          totalCnt += qty;
+          delete state.bag[id];
+        } else if (mode === 'extra' && info.cat !== 'dish' && qty > 1) {
+          const sellCnt = qty - 1;
+          totalG += info.sellPrice * sellCnt;
+          totalCnt += sellCnt;
+          state.bag[id] = 1;
+        }
+      });
+
+      if (totalCnt === 0) {
+        showToast('판매할 대상 물품이 없습니다.');
+        return;
+      }
+
+      state.gold += totalG;
+      addLog(`💰 가방 물품 ${totalCnt}개 일괄 판매 (+${totalG.toLocaleString()} G)`);
+      showToast(`💰 일괄 판매 완료 (+${totalG.toLocaleString()} G)`);
+      saveState();
+      renderAll();
+    }
+
+    function eatCookedDish(dishId) {
+      if (state.ateDishToday) {
+        showToast('요리 섭취로 행동력을 회복하는 것은 하루 1회만 가능합니다.');
+        return;
+      }
+      if (getBagQty(dishId) <= 0) return;
+      if (state.ap >= state.maxAp) {
+        showToast('현재 행동력이 이미 가득 차 있습니다.');
+        return;
+      }
+      const info = CODEX[dishId];
+      addBag(dishId, -1);
+      state.ateDishToday = true;
+      const before = state.ap;
+      state.ap = Math.min(state.maxAp, state.ap + 2);
+      const rec = state.ap - before;
+
+      addLog(`🍽️ [${info.icon} ${info.name}] 섭취로 행동력 +${rec} 회복!`);
+      showToast(`🍽️ ${info.name} 섭취 (행동력 +${rec})`);
+      saveState();
+      renderAll();
+    }
+
+    function canCook(recipe) {
+      if (!state.upgrades.kitchen) return false;
+      if (getDiscoveredCount() < recipe.reqDex) return false;
+      for (const ingId of Object.keys(recipe.ingredients)) {
+        if (getFridgeQty(ingId) < recipe.ingredients[ingId]) return false;
+      }
+      return true;
+    }
+
+    function cookRecipe(recipeId) {
+      if (!state.upgrades.kitchen) {
+        showToast('마을 가구점에서 🍳 부엌 증축을 먼저 완료해야 합니다.');
+        return;
+      }
+      const recipe = RECIPES.find(r => r.id === recipeId);
+      if (!recipe) return;
+      if (getDiscoveredCount() < recipe.reqDex) {
+        showToast(`수집 도감 ${recipe.reqDex}종 달성 시 해금됩니다.`);
+        return;
+      }
+      for (const ingId of Object.keys(recipe.ingredients)) {
+        if (getFridgeQty(ingId) < recipe.ingredients[ingId]) {
+          showToast(`보관 중인 [${GROCERIES[ingId].name}] 재료가 부족합니다.`);
+          return;
+        }
+      }
+
+      Object.keys(recipe.ingredients).forEach(ingId => {
+        addFridge(ingId, -recipe.ingredients[ingId]);
+      });
+      const isNew = addBag(recipe.id, 1);
+      addLog(`🍳 부엌에서 [${recipe.icon} ${recipe.name}] 조리 완료!${isNew ? ' (📚 도감 신규 등록)' : ''}`);
+      showToast(`🍳 ${recipe.icon} ${recipe.name} 완성!`);
+      saveState();
+      renderAll();
+    }
+
+    /* =========================================================================
+       8. [탭 2: 🌾 농사/채집/낚시/광산] — 8칸 단계별 해금 (기본4 + 모종삽2 + 집1단계2)
+       ========================================================================= */
+    function isPlotUnlocked(index) {
+      if (index < 4) return true;                    // 1~4번: 기본 개방
+      if (index < 6) return state.upgrades.trowel;   // 5~6번: 모종삽 구매 시 개방
+      return state.houseLevel >= 1;                  // 7~8번: 집 1단계 개조 시 개방
+    }
+
+    function getPlotLockLabel(index) {
+      if (index < 6) return '🔒 모종삽 구매 시 개방';
+      return '🔒 집 1단계 개조 시 개방';
+    }
+
+    function getUnlockedPlotCount() {
+      let c = 4;
+      if (state.upgrades.trowel) c += 2;
+      if (state.houseLevel >= 1) c += 2;
+      return c;
+    }
+
+    function plantSeedOnPlot(plotIdx, seedId) {
+      const season = getSeason();
+      if (!season.canFarm) {
+        showToast('❄️ 겨울에는 농사를 지을 수 없습니다.');
+        return;
+      }
+      if (!isPlotUnlocked(plotIdx)) return;
+      const plot = state.plots[plotIdx];
+      if (!plot || plot.cropId) return;
+      if (getSeedQty(seedId) <= 0) {
+        showToast('보유한 씨앗이 없습니다.');
+        return;
+      }
+
+      const seed = SEEDS[seedId];
+      const remainDays = DAYS_PER_SEASON - state.day;
+      if (seed.growDays > remainDays) {
+        openConfirmModal(
+          '⚠️ 재배 기간 경고',
+          `현재 ${season.name} 남은 일수는 ${remainDays}일이며, [${seed.icon} ${seed.name}]은 수확까지 ${seed.growDays}일이 걸립니다.\n💧 돌보기로 성장을 단축하지 않으면 계절이 바뀔 때 시들 수 있습니다. 심으시겠습니까?`,
+          '심기',
+          () => doPlantSeed(plotIdx, seedId)
+        );
+        return;
+      }
+      doPlantSeed(plotIdx, seedId);
+    }
+
+    function doPlantSeed(plotIdx, seedId) {
+      const seed = SEEDS[seedId];
+      const plot = state.plots[plotIdx];
+      addSeed(seedId, -1);
+      plot.seedId = seedId;
+      plot.cropId = seed.cropId;
+      plot.daysLeft = seed.growDays;
+      plot.totalDays = seed.growDays;
+      plot.intGain = seed.intGain;
+      plot.tendedToday = false;
+
+      addLog(`🌱 텃밭 ${plotIdx + 1}번에 [${seed.icon} ${seed.name}] 파종 (${seed.growDays}일 소요)`);
+      saveState();
+      renderAll();
+    }
+
+    function tendSinglePlot(plotIdx) {
+      if (!isPlotUnlocked(plotIdx)) return;
+      const plot = state.plots[plotIdx];
+      if (!plot || !plot.cropId || plot.daysLeft <= 0) return;
+      if (plot.tendedToday) {
+        showToast('이 텃밭은 오늘 이미 돌보았습니다.');
+        return;
+      }
+      if (!useAp(1)) return;
+
+      plot.tendedToday = true;
+      plot.daysLeft = Math.max(0, plot.daysLeft - 1);
+      state.stats.int += 1;
+
+      const crop = CODEX[plot.cropId];
+      const statusTxt = plot.daysLeft === 0 ? '지금 바로 수확 가능!' : `남은 기간 ${plot.daysLeft}일`;
+      addLog(`💧 텃밭 ${plotIdx + 1}번 [${crop.icon} ${crop.name}] 돌보기 완료 (🧠 지력 +1 · ${statusTxt})`);
+      showToast(`💧 텃밭 ${plotIdx + 1}번 돌보기 (🧠 지력 +1)`);
+      saveState();
+      renderAll();
+    }
+
+    function harvestPlot(plotIdx) {
+      const plot = state.plots[plotIdx];
+      if (!plot || !plot.cropId || plot.daysLeft > 0) return;
+
+      const crop = CODEX[plot.cropId];
+      const intBonus = plot.intGain || 1;
+
+      plot.cropId = null;
+      plot.seedId = null;
+      plot.daysLeft = 0;
+      plot.totalDays = 0;
+      plot.tendedToday = false;
+
+      state.stats.int += intBonus;
+      const isNew = addBag(crop.id, 1);
+
+      addLog(`🧺 텃밭 ${plotIdx + 1}번에서 [${crop.icon} ${crop.name}] 수확 완료! (🧠 지력 +${intBonus}${isNew ? ' · 📚 도감 신규' : ''})`);
+      showToast(`🧺 ${crop.icon} ${crop.name} 수확! (🧠 지력 +${intBonus})`);
+      saveState();
+      renderAll();
+    }
+
+    // 🍎 채집 (운)
+    function pickForageFruit(seasonId) {
+      const list = SEASON_FRUITS[seasonId];
+      const luk = state.stats.luk;
+      const w1 = Math.max(16, 62 - luk * 1.1);
+      const w2 = 24 + luk * 0.5;
+      const w3 = 10 + luk * 0.65;
+      const w4 = 4 + Math.max(0, (luk - 5) * 0.55);
+      const weights = [w1, w2, w3, w4];
+      let r = Math.random() * (w1 + w2 + w3 + w4);
+      for (let i = 0; i < 4; i++) {
+        if (r < weights[i]) return list[i];
+        r -= weights[i];
+      }
+      return list[0];
+    }
+
+    function doForageAction() {
+      if (!useAp(1)) return;
+
+      const season = getSeason();
+      state.stats.luk += 1;
+
+      const fruit = pickForageFruit(season.id);
+      const isNewFruit = addBag(fruit.id, 1);
+
+      const extras = [];
+      const bonusChance = Math.min(0.84, 0.30 + state.stats.luk * 0.018);
+      let affectionBonus = 0;
+
+      if (Math.random() < bonusChance) {
+        const roll = Math.random();
+        if (roll < 0.34) {
+          const bonusG = 65 + Math.min(220, state.stats.luk * 7);
+          state.gold += bonusG;
+          extras.push(`💰 숨겨진 약초 군락 발견으로 보너스 골드 +${bonusG} G 획득!`);
+        } else if (roll < 0.60) {
+          const statKeys = ['str', 'agi', 'int', 'luk'];
+          const statNames = { str: '💪 힘', agi: '⚡ 민첩', int: '🧠 지력', luk: '🍀 운' };
+          const picked = statKeys[Math.floor(Math.random() * statKeys.length)];
+          state.stats[picked] += 1;
+          extras.push(`✨ 숲길 돌파로 추가 능력치 [${statNames[picked]} +1] 획득!`);
+        } else if (roll < 0.86) {
+          const gem = pickMineGem();
+          const newGem = addBag(gem.id, 1);
+          extras.push(`💎 바위 틈에서 보석 [${gem.icon} ${gem.name}] (${gem.rarity}) 1개 발견!${newGem ? ' (📚 도감 신규)' : ''}`);
+        } else if (state.seenStories.includes(1)) {
+          affectionBonus = 8 + Math.min(8, Math.floor(state.stats.luk / 5));
+          extras.push(`❄️ 산책 중이던 토도로키와 마주쳐 과일을 나눠 먹음 (❤️ 호감도 +${affectionBonus})`);
+        }
+      }
+
+      state.lastResults.forage = {
+        fruitIcon: fruit.icon,
+        fruitName: fruit.name,
+        rarity: fruit.rarity,
+        sellPrice: fruit.sellPrice,
+        isNew: isNewFruit,
+        statText: '🍀 운 +1',
+        extras
+      };
+
+      addLog(`🍎 채집 결과: [${fruit.icon} ${fruit.name}] (${fruit.rarity}) 획득, 🍀 운 +1${extras.length ? ` · ${extras[0]}` : ''}`);
+
+      if (affectionBonus > 0) {
+        addAffection(affectionBonus, `${fruit.icon} ${fruit.name} 채집 및 토도로키 조우`);
+      } else {
+        showToast(`🍎 ${fruit.icon} ${fruit.name} 획득! (🍀 운 +1)`);
+        saveState();
+        renderAll();
+      }
+    }
+
+    // 🎣 낚시 (민첩): 단일 어종 1종만 포획, 운에 따라 고급 어종 및 최대 3마리 포획
+    function pickFishSpecies(seasonId) {
+      const list = SEASON_FISH[seasonId];
+      const luk = state.stats.luk;
+      const weights = list.map((f, idx) => {
+        const tier = idx + 1;
+        const base = Math.max(2, 44 - tier * 4);
+        const luckWeight = Math.pow(tier, 1.48) * Math.max(0, (luk - 4) * 0.18);
+        return base + luckWeight;
+      });
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < list.length; i++) {
+        if (r < weights[i]) return list[i];
+        r -= weights[i];
+      }
+      return list[0];
+    }
+
+    function pickFishCountByLuck() {
+      const luk = state.stats.luk;
+      const chance3 = Math.min(0.32, 0.04 + Math.max(0, luk - 5) * 0.011);
+      const chance2 = Math.min(0.48, 0.15 + Math.max(0, luk - 5) * 0.014);
+      const r = Math.random();
+      if (r < chance3) return 3;
+      if (r < chance3 + chance2) return 2;
+      return 1;
+    }
+
+    function doFishAction() {
+      if (!state.upgrades.fishingRod) {
+        showToast('마을 상점에서 🎣 낚싯대를 먼저 구매해야 합니다.');
+        return;
+      }
+      if (!useAp(1)) return;
+
+      const season = getSeason();
+      const fish = pickFishSpecies(season.id);
+      const qty = pickFishCountByLuck();
+      const agiGain = qty === 3 ? 2 : 1;
+      state.stats.agi += agiGain;
+
+      const isNew = addBag(fish.id, qty);
+
+      state.lastResults.fish = {
+        fishIcon: fish.icon,
+        fishName: fish.name,
+        rarity: fish.rarity,
+        qty,
+        unitPrice: fish.sellPrice,
+        totalValue: fish.sellPrice * qty,
+        isNew,
+        statText: `⚡ 민첩 +${agiGain}`
+      };
+
+      addLog(`🎣 낚시 결과: [${fish.icon} ${fish.name}] (${fish.rarity}) ${qty}마리 포획! (⚡ 민첩 +${agiGain})`);
+      showToast(`🎣 ${fish.icon} ${fish.name} ${qty}마리 포획! (⚡ 민첩 +${agiGain})`);
+      saveState();
+      renderAll();
+    }
+
+    // ⛏️ 광산 (힘)
+    function pickMineGem() {
+      const luk = state.stats.luk;
+      const floorFactor = state.mineFloor * 0.06;
+      const weights = GEMS.map((g, idx) => {
+        const tier = idx + 1;
+        const base = Math.max(2, 40 - tier * 3.6);
+        const luckBoost = Math.pow(tier, 1.42) * (Math.max(0, luk - 4) * 0.15 + floorFactor * 0.1);
+        return base + luckBoost;
+      });
+      const sum = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * sum;
+      for (let i = 0; i < GEMS.length; i++) {
+        if (r < weights[i]) return GEMS[i];
+        r -= weights[i];
+      }
+      return GEMS[0];
+    }
+
+    function doMineAction() {
+      if (!useAp(1)) return;
+
+      state.stats.str += 1;
+
+      const baseStep = 2 + Math.floor(Math.random() * 3);
+      const swordStep = state.upgrades.sword ? (3 + Math.floor(Math.random() * 3)) : 0;
+      const luckStep = Math.floor(state.stats.luk / 4) + (Math.random() < Math.min(0.75, state.stats.luk * 0.02) ? 2 : 0);
+      const descended = baseStep + swordStep + luckStep;
+
+      const prevFloor = state.mineFloor;
+      const newFloor = Math.min(100, prevFloor + descended);
+      state.mineFloor = newFloor;
+
+      const earnedGold = newFloor * 3 + descended * 13;
+      state.gold += earnedGold;
+
+      let milestoneBonus = 0;
+      let gemInfo = null;
+
+      if (prevFloor < 100 && newFloor >= 100 && !state.mine100Claimed) {
+        state.mine100Claimed = true;
+        milestoneBonus = 5000;
+        state.gold += milestoneBonus;
+        const topGem = GEMS[9]; // 💎 아이스 다이아몬드 확정 지급
+        const isNewTop = addBag(topGem.id, 1);
+        gemInfo = { icon: topGem.icon, name: topGem.name, rarity: topGem.rarity, sellPrice: topGem.sellPrice, isNew: isNewTop };
+      } else {
+        const gemChance = Math.min(0.92, 0.38 + state.stats.luk * 0.018 + (newFloor >= 100 ? 0.15 : 0));
+        if (Math.random() < gemChance) {
+          const gem = pickMineGem();
+          const isNewGem = addBag(gem.id, 1);
+          gemInfo = { icon: gem.icon, name: gem.name, rarity: gem.rarity, sellPrice: gem.sellPrice, isNew: isNewGem };
+        }
+      }
+
+      state.lastResults.mine = {
+        prevFloor,
+        newFloor,
+        descended,
+        earnedGold,
+        milestoneBonus,
+        gemInfo,
+        statText: '💪 힘 +1'
+      };
+
+      const floorLog = prevFloor >= 100
+        ? `⛏️ 광산 100층 심층 광맥 탐사 (${descended}층 상당 돌파)`
+        : `⛏️ 광산 ${prevFloor}층 → ${newFloor}층 도달 (${descended}층 하강)`;
+      addLog(`${floorLog}, 💰 +${earnedGold} G${milestoneBonus ? ', 🏆 100층 달성 보상 +5,000 G!' : ''}${gemInfo ? `, [${gemInfo.icon} ${gemInfo.name}] 획득` : ''}, 💪 힘 +1`);
+
+      showToast(milestoneBonus ? '🏆 광산 100층 달성! +5,000 G & 아이스 다이아몬드!' : `⛏️ 광산 탐험 완료 (+${earnedGold} G · 💪 힘 +1)`);
+      saveState();
+      renderAll();
+    }
+
+    /* =========================================================================
+       9. [탭 3: 🏘️ 마을] 상점 / 식료품점 / 가구점(집 2단계) / 영화관 / 카센터
+       ========================================================================= */
+    function buySeed(seedId, qty) {
+      const season = getSeason();
+      if (!season.canFarm) return;
+      const seed = SEEDS[seedId];
+      const cost = seed.buyPrice * qty;
+      if (state.gold < cost) {
+        showToast(`골드가 부족합니다! (필요: ${cost.toLocaleString()} G)`);
+        return;
+      }
+      state.gold -= cost;
+      addSeed(seedId, qty);
+      addLog(`🏪 상점에서 [${seed.icon} ${seed.name}] ${qty}개 구매 (-${cost.toLocaleString()} G)`);
+      showToast(`${seed.icon} ${seed.name} ${qty}개 구매 완료`);
+      saveState();
+      renderAll();
+    }
+
+    function buyGrocery(ingId, qty) {
+      const item = GROCERIES[ingId];
+      const cost = item.price * qty;
+      if (state.gold < cost) {
+        showToast(`골드가 부족합니다! (필요: ${cost.toLocaleString()} G)`);
+        return;
+      }
+      state.gold -= cost;
+      addFridge(ingId, qty);
+      addLog(`🥬 식료품점에서 [${item.icon} ${item.name}] ${qty}개 구매 (-${cost.toLocaleString()} G)`);
+      showToast(`${item.icon} ${item.name} ${qty}개 보관`);
+      saveState();
+      renderAll();
+    }
+
+    function buyHouseUpgrade(targetLevel, price) {
+      if (targetLevel === 1 && state.houseLevel >= 1) return;
+      if (targetLevel === 2) {
+        if (state.houseLevel < 1) {
+          showToast('먼저 [🏠 집 1단계 개조]를 완료해야 합니다.');
+          return;
+        }
+        if (state.houseLevel >= 2) return;
+      }
+      if (state.gold < price) {
+        showToast(`골드가 부족합니다! (${price.toLocaleString()} G 필요)`);
+        return;
+      }
+      state.gold -= price;
+      state.houseLevel = targetLevel;
+
+      if (targetLevel === 1) {
+        addLog('🪑 가구점에서 [🏠 집 1단계 개조] 완료! (텃밭 2칸 추가 개방)');
+        showToast('🏠 집 1단계 개조 완료! (텃밭 +2칸)');
+      } else {
+        addLog('🪑 가구점에서 [🏡 집 2단계 개조] 완료! 2층 테라스를 갖춘 저택이 완성되었습니다.');
+        showToast('🏡 집 2단계 개조 완료!');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function buyFacilityOrTool(key, price) {
+      if (state.upgrades[key]) return;
+
+      if (key === 'cinemaFixed') {
+        if (state.stats.str < 15) {
+          showToast(`💪 힘 능력치가 부족합니다! (힘 15 이상 필요 · 현재 ${state.stats.str})`);
+          return;
+        }
+        if (state.ap < 2) {
+          showToast(`행동력이 부족합니다! (영화관 수리는 AP 2 필요 · 현재 ${state.ap})`);
+          return;
+        }
+        if (state.gold < price) {
+          showToast(`수리 비용이 부족합니다! (${price.toLocaleString()} G 필요)`);
+          return;
+        }
+        state.ap -= 2;
+      } else {
+        if (state.gold < price) {
+          showToast(`골드가 부족합니다! (${price.toLocaleString()} G 필요)`);
+          return;
+        }
+      }
+
+      state.gold -= price;
+      state.upgrades[key] = true;
+
+      const logNames = {
+        fishingRod: '🎣 상점에서 [낚싯대] 구매 완료! 이제 바다 낚시가 가능합니다.',
+        trowel: '⛏️ 상점에서 [모종삽] 구매 완료! 농사 텃밭이 2칸 추가 확장되었습니다.',
+        sword: '🗡️ 상점에서 [칼] 구매 완료! 광산 심층 탐험 능력이 향상되었습니다.',
+        kitchen: '🍳 가구점에서 [부엌 증축] 완료! 이제 집 부엌에서 요리를 만들 수 있습니다.',
+        cinemaFixed: '🎬 마을 영화관 수리 완료! (2,000 G & AP 2 소모)',
+        car: '🏎️ 카센터에서 [포르쉐 911 카레라 GTS] 출고 완료!'
+      };
+      addLog(logNames[key] || '구매 완료');
+      showToast('✨ 구매 및 해금이 완료되었습니다!');
+      saveState();
+      renderAll();
+    }
+
+    function watchMovieAlone(movieId) {
+      if (!state.upgrades.cinemaFixed) return;
+      const mov = MOVIES.find(m => m.id === movieId);
+      if (!mov) return;
+      if (mov.reqStat && state.stats[mov.reqStat] < mov.reqVal) {
+        showToast(`관람 조건 미달 (${mov.reqText})`);
+        return;
+      }
+      if (state.gold < 150) {
+        showToast('티켓 비용 150 G가 부족합니다.');
+        return;
+      }
+      if (!useAp(1)) return;
+
+      state.gold -= 150;
+      const statKor = { str: '💪 힘', agi: '⚡ 민첩', int: '🧠 지력', luk: '🍀 운' };
+      let gainText = '';
+
+      if (mov.bonusStat === 'random') {
+        const keys = ['str', 'agi', 'int', 'luk'];
+        const rk = keys[Math.floor(Math.random() * 4)];
+        state.stats[rk] += 1;
+        gainText = `${statKor[rk]} +1`;
+      } else {
+        state.stats[mov.bonusStat] += 2;
+        gainText = `${statKor[mov.bonusStat]} +2`;
+      }
+
+      addLog(`🎬 영화 단독 관람: [${mov.icon} ${mov.title}] (${gainText})`);
+      showToast(`🎬 영화 관람 완료 (${gainText})`);
+      saveState();
+      renderAll();
+    }
+
+    /* =========================================================================
+       10. [탭 4: ❄️ 토도로키] 스토리 개방 전 잠금 / 팝업 기본 대화·선물·데이트
+       ========================================================================= */
+    // 💬 기본 대화 (이벤트 1 통성명 완료 후 개방, 반드시 팝업 모달로 출력)
+    function doTalkTodoroki() {
+      if (!state.seenStories.includes(1)) {
+        showToast('통성명 이벤트(호감도 1 이벤트) 진행 후 대화가 가능해집니다.');
+        return;
+      }
+      if (state.talkedToday) {
+        showToast('오늘은 이미 토도로키와 기본 대화를 나누었습니다.');
+        return;
+      }
+      if (!useAp(1)) return;
+
+      const season = getSeason();
+      let pool = [...SEASONAL_TALKS.common, ...SEASONAL_TALKS[season.id]];
+      if (state.hasCat) pool = pool.concat(SEASONAL_TALKS.cat);
+      if (state.isLover) pool = pool.concat(SEASONAL_TALKS.lover);
+
+      let candidates = pool.filter(item => item.todo !== state.lastTalkLine);
+      if (!candidates.length) candidates = pool;
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+
+      state.lastTalkLine = picked.todo;
+      state.talkedToday = true;
+
+      const pts = state.isLover ? 22 : 16;
+      addLog(`💬 토도로키와 ${season.icon} ${season.name} 기본 대화를 나누었다. (❤️ 호감도 +${pts})`);
+
+      openQuickPopupEvent({
+        tag: `💬 ${season.icon} ${season.name} 기본 대화`,
+        title: '토도로키 쇼토와의 대화',
+        place: `마을 산책길 (${season.name})`,
+        affectionGain: pts,
+        reasonText: '토도로키와 기본 대화',
+        turns: [
+          { speaker: '토도로키', text: picked.todo },
+          { speaker: '바쿠고', text: picked.baku, end: true }
+        ]
+      });
+    }
+
+    // 🎁 선물하기 (하루 1회, 반드시 팝업 모달로 반응 출력)
+    function doGiftTodoroki(itemId) {
+      if (!state.seenStories.includes(1)) {
+        showToast('통성명 이벤트(호감도 1 이벤트) 진행 후 선물할 수 있습니다.');
+        return;
+      }
+      if (state.giftedToday) {
+        showToast('선물은 하루 1회만 전달할 수 있습니다.');
+        return;
+      }
+      if (getBagQty(itemId) <= 0) return;
+
+      const info = CODEX[itemId];
+      if (!info) return;
+      const curSeason = getSeason();
+
+      addBag(itemId, -1);
+      state.giftedToday = true;
+
+      let pts = info.giftPts || 15;
+      let reaction = `"고마워, 바쿠고. 네가 챙겨준 [${info.name}], 소중하게 잘 받을게."`;
+
+      if (info.isFav) {
+        pts = 65;
+        state.knownPrefs.food = true;
+        reaction = `"[수제 냉소바]를 네가 직접 만들어서 준 거야?! 내가 세상에서 제일 좋아하는 음식이야…… 지금 바로 먹어도 돼? 정말 고마워, 바쿠고!"`;
+      } else if (info.isFavGem) {
+        pts = 75;
+        state.knownPrefs.gem = true;
+        reaction = `"이 투명하고 푸른 결정…… [아이스 다이아몬드]잖아. 내가 제일 좋아하는 보석인데 광산 깊은 곳에서 이걸 구해온 거야? 평생 간직할게, 바쿠고."`;
+      } else if (info.isFavFruit) {
+        pts = info.season === curSeason.id ? 62 : 50;
+        state.knownPrefs.fruit = true;
+        reaction = `"[백도 복숭아]네! 과일 중에서 내가 제일 좋아하는 거야. 향이 정말 달콤하다, 시원하게 식혀서 맛있게 먹을게!"`;
+      } else if (info.cat === 'fruit' && info.season === curSeason.id) {
+        pts = info.seasonBonusPts || 32;
+        reaction = `"지금 딱 제철인 [${info.name}]이네. 신선하고 향도 좋아서 정말 기뻐. 고마워, 바쿠고."`;
+      } else if (info.cat === 'dish') {
+        reaction = `"네가 직접 요리한 [${info.name}]이라니 냄새부터 엄청나다. 맛있게 잘 먹을게, 바쿠고."`;
+      } else if (info.cat === 'gem') {
+        reaction = `"광산에서 이렇게 깨끗한 [${info.name}]을 캐오다니 대단하다. 내 방 창가에 잘 둘게."`;
+      }
+
+      addLog(`🎁 토도로키에게 [${info.icon} ${info.name}] 선물 전달 (❤️ 호감도 +${pts})`);
+
+      openQuickPopupEvent({
+        tag: '🎁 선물 전달',
+        title: `${info.icon} ${info.name} 선물하기`,
+        place: '마을 길목',
+        affectionGain: pts,
+        reasonText: `${info.name} 선물`,
+        turns: [
+          { speaker: '바쿠고', text: `"어이, 토도로키. 지나가는 길에 생각나서 챙겼으니까 받아라. [${info.name}]이다."` },
+          { speaker: '토도로키', text: reaction, end: true }
+        ]
+      });
+    }
+
+    // 📅 데이트 6종 정의 (미해금 시 이름은 절대 숨기고 🔒 ??? 로만 표시)
+    function getCookedDishesInBag() {
+      return RECIPES.filter(r => getBagQty(r.id) > 0);
+    }
+
+    function getDateDefinitions() {
+      const hasDish = getCookedDishesInBag().length > 0;
+      return [
+        {
+          key: 'soba',
+          unlocked: state.affectionLevel >= 2 && state.seenStories.includes(2),
+          unlockCondText: '해금 조건: ❤️ 호감도 Lv.2 이상 & 호감도 2 이벤트 완료',
+          name: '🍜 소바집',
+          costText: '💰 150 G · AP 1',
+          pts: 34
+        },
+        {
+          key: 'beachWalk',
+          unlocked: isBeachWalkDateUnlocked(),
+          unlockCondText: `해금 조건: 호감도 4 이벤트 완료 & ⚡ 민첩 12 이상 (현재 민첩 ${state.stats.agi})`,
+          name: '🌊 바닷가 산책로',
+          costText: '무료 · AP 1',
+          pts: 36
+        },
+        {
+          key: 'hill',
+          unlocked: state.affectionLevel >= 3 && state.stats.agi >= 18,
+          unlockCondText: `해금 조건: ❤️ 호감도 Lv.3 이상 & ⚡ 민첩 18 이상 (현재 민첩 ${state.stats.agi})`,
+          name: '⛰️ 뒷동산',
+          costText: '무료 · AP 1',
+          pts: 38
+        },
+        {
+          key: 'cinema',
+          unlocked: state.upgrades.cinemaFixed && state.affectionLevel >= 4,
+          unlockCondText: '해금 조건: 마을 영화관 수리 완료 & ❤️ 호감도 Lv.4 이상',
+          name: '🎬 영화관',
+          costText: '💰 300 G · AP 1',
+          pts: 44
+        },
+        {
+          key: 'drive',
+          unlocked: state.upgrades.car && state.affectionLevel >= 5,
+          unlockCondText: '해금 조건: 카센터 차량 보유 & ❤️ 호감도 Lv.5 이상',
+          name: '🏎️ 드라이브',
+          costText: '포르쉐 911 카레라 GTS · AP 1',
+          pts: 60
+        },
+        {
+          key: 'home',
+          unlocked: state.houseLevel >= 1 && state.upgrades.kitchen && hasDish && (state.seenStories.includes(6) || state.affectionLevel >= 6),
+          unlockCondText: '해금 조건: 집 1단계 개조 & 부엌 증축 & 가방에 완성된 요리 보유 & 호감도 6 이상',
+          name: '🏠 집으로 초대',
+          costText: '완성 요리 1개 대접 · AP 1',
+          pts: 48
+        }
+      ];
+    }
+
+    function requestDate(dateKey) {
+      if (!state.seenStories.includes(1)) return;
+      if (state.datedToday) {
+        showToast('데이트는 하루 1회만 가능합니다.');
+        return;
+      }
+      if (state.ap < 1) {
+        showToast('행동력이 부족합니다! (데이트는 AP 1 필요)');
+        return;
+      }
+
+      if (dateKey === 'soba') {
+        if (state.gold < 150) {
+          showToast('소바집 데이트 비용(150 G)이 부족합니다.');
+          return;
+        }
+        state.gold -= 150;
+        state.ap -= 1;
+        state.datedToday = true;
+        resolveDateExecution('soba', 34, '');
+      } else if (dateKey === 'beachWalk') {
+        state.ap -= 1;
+        state.datedToday = true;
+        resolveDateExecution('beachWalk', 36, '');
+      } else if (dateKey === 'hill') {
+        state.ap -= 1;
+        state.datedToday = true;
+        resolveDateExecution('hill', 38, '');
+      } else if (dateKey === 'drive') {
+        state.ap -= 1;
+        state.datedToday = true;
+        resolveDateExecution('drive', 60, '');
+      } else if (dateKey === 'cinema') {
+        if (state.gold < 300) {
+          showToast('영화관 데이트 비용(300 G)이 부족합니다.');
+          return;
+        }
+        openCinemaDateSelect();
+      } else if (dateKey === 'home') {
+        openHomeDateDishSelect();
+      }
+    }
+
+    function openCinemaDateSelect() {
+      const modal = document.getElementById('subSelectModal');
+      document.getElementById('subSelectTitle').textContent = '🎬 함께 관람할 상영작 선택 (300 G · AP 1)';
+      const body = document.getElementById('subSelectBody');
+
+      body.innerHTML = MOVIES.map(m => {
+        const ok = !m.reqStat || state.stats[m.reqStat] >= m.reqVal;
+        return `
+          <div class="card-box p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${ok ? '' : 'opacity-65 bg-stone-100'}">
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm leading-snug">${m.icon} ${m.title}${m.isTodoFav && state.knownPrefs.movie ? ' <span class="text-rose-700 text-[11px]">(❄️ 토도로키 취향)</span>' : ''}</div>
+              <div class="text-[11px] text-stone-600 mt-0.5 leading-snug">관람 조건: ${m.reqText}</div>
+            </div>
+            <button onclick="confirmCinemaDate('${m.id}')" ${!ok ? 'disabled' : ''} class="btn-todo min-h-[40px] px-3.5 py-2 text-xs w-full sm:w-auto shrink-0">
+              ${ok ? '선택' : '🔒 잠김'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function confirmCinemaDate(movieId) {
+      closeSubSelectModal();
+      if (state.gold < 300 || !useAp(1)) return;
+      state.gold -= 300;
+      state.datedToday = true;
+      const mov = MOVIES.find(m => m.id === movieId);
+      const pts = mov && mov.isTodoFav ? 52 : 44;
+      resolveDateExecution('cinema', pts, mov ? mov.title : '상영작');
+    }
+
+    function openHomeDateDishSelect() {
+      const modal = document.getElementById('subSelectModal');
+      document.getElementById('subSelectTitle').textContent = '🏠 집에서 대접할 요리 선택 (AP 1)';
+      const body = document.getElementById('subSelectBody');
+
+      const dishes = getCookedDishesInBag();
+      body.innerHTML = dishes.map(r => `
+        <div class="card-box p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="font-bold text-xs sm:text-sm leading-snug">${r.icon} ${r.name} (보유 ${getBagQty(r.id)}개)</div>
+            <div class="text-[11px] text-stone-600 mt-0.5 leading-snug">❤️ 호감도 +${r.homePts}${r.isFav ? ' (❄️ 최애 소바 특선!)' : ''}</div>
+          </div>
+          <button onclick="confirmHomeDate('${r.id}')" class="btn-todo min-h-[40px] px-3.5 py-2 text-xs w-full sm:w-auto shrink-0">대접하기</button>
+        </div>
+      `).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function confirmHomeDate(dishId) {
+      closeSubSelectModal();
+      if (getBagQty(dishId) <= 0 || !useAp(1)) return;
+      const rec = RECIPES.find(r => r.id === dishId);
+      addBag(dishId, -1);
+      state.datedToday = true;
+      resolveDateExecution('home', rec.homePts, rec.name);
+    }
+
+    function closeSubSelectModal() {
+      const modal = document.getElementById('subSelectModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resolveDateExecution(dateKey, pts, extraText) {
+      const isFirstTime = !state.seenFirstDates.includes(dateKey);
+
+      if (isFirstTime) {
+        state.seenFirstDates.push(dateKey);
+        saveState();
+        openFirstDateEventModal(dateKey, pts, extraText, false);
+      } else {
+        const pool = REPEAT_DATE_SUMMARIES[dateKey];
+        const rawLine = pool[Math.floor(Math.random() * pool.length)];
+        const summaryLine = rawLine.replace('{extra}', extraText || '');
+
+        const dateTitleMap = {
+          soba: '🍜 소바집 데이트',
+          beachWalk: '🌊 바닷가 산책로 데이트',
+          hill: '⛰️ 뒷동산 데이트',
+          cinema: '🎬 영화관 데이트',
+          drive: '🏎️ 드라이브 데이트',
+          home: '🏠 집으로 초대'
+        };
+        const placeMap = {
+          soba: '마을 식당 소바집',
+          beachWalk: '해안 나무 데크 산책로',
+          hill: '뒷동산 전망대',
+          cinema: '마을 영화관',
+          drive: '해안도로 · 포르쉐 911 카레라 GTS',
+          home: '바쿠고의 집'
+        };
+
+        addLog(`📅 ${dateTitleMap[dateKey]}: ${summaryLine} (❤️ 호감도 +${pts})`);
+
+        openQuickPopupEvent({
+          tag: '📅 데이트',
+          title: dateTitleMap[dateKey],
+          place: placeMap[dateKey],
+          affectionGain: pts,
+          reasonText: dateTitleMap[dateKey],
+          turns: [
+            { speaker: '내레이션', text: summaryLine, end: true }
+          ]
+        });
+      }
+    }
+
+    /* =========================================================================
+       11. 비주얼 노벨 & 팝업 모달 엔진 (조건부 선택지·골드/아이템 소모·취향 기록 지원)
+       ========================================================================= */
+    function openQuickPopupEvent(cfg) {
+      activeVn = {
+        mode: 'quick',
+        isReplay: false,
+        turnIdx: 0,
+        affectionGain: cfg.affectionGain || 0,
+        reasonText: cfg.reasonText || '',
+        data: {
+          title: cfg.title,
+          place: cfg.place,
+          turns: cfg.turns
+        }
+      };
+      showVnModal(cfg.tag, cfg.affectionGain ? `❤️ 호감도 +${cfg.affectionGain}` : '');
+    }
+
+    function tryStartStoryFromTodoTab(level) {
+      const check = checkStoryRequirements(level);
+      if (!check.ok) {
+        showToast(check.reason);
+        return;
+      }
+      openStoryEvent(level, false);
+    }
+
+    function openStoryEvent(level, isReplay = false) {
+      const data = buildStoryScenario(level, isReplay);
+      if (!data) return;
+
+      activeVn = {
+        mode: 'story',
+        level,
+        isReplay,
+        turnIdx: 0,
+        bonusPts: 0,
+        setLover: false,
+        setMarry: false,
+        setAdoptCat: false,
+        unlockedPrefs: [],
+        data
+      };
+      showVnModal(isReplay ? '📖 스토리 다시보기' : (level === 0 ? '🌊 첫만남 이벤트' : `❤️ 호감도 ${level} 이벤트`), '');
+    }
+
+    function openFirstDateEventModal(dateKey, pts, extraText, isReplay = false) {
+      const data = FIRST_DATE_EVENTS[dateKey];
+      if (!data) return;
+
+      activeVn = {
+        mode: 'firstDate',
+        dateKey,
+        pts,
+        extraText,
+        isReplay,
+        turnIdx: 0,
+        data
+      };
+      showVnModal(isReplay ? '📖 첫 데이트 다시보기' : '📅 첫 데이트 특별 이벤트', !isReplay && pts ? `❤️ 호감도 +${pts}` : '');
+    }
+
+    function showVnModal(tagText, affectionBadgeText) {
+      const modal = document.getElementById('vnModal');
+      document.getElementById('vnCategoryTag').textContent = tagText;
+      document.getElementById('vnTitle').textContent = activeVn.data.title;
+      document.getElementById('vnPlaceLabel').textContent = `📍 ${activeVn.data.place}`;
+
+      const affEl = document.getElementById('vnAffectionTag');
+      if (affectionBadgeText) {
+        affEl.textContent = affectionBadgeText;
+        affEl.classList.remove('hidden');
+      } else {
+        affEl.classList.add('hidden');
+      }
+
+      document.getElementById('vnReplayLabel').classList.toggle('hidden', !activeVn.isReplay);
+      document.getElementById('vnCloseReplayBtn').classList.toggle('hidden', !activeVn.isReplay);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderVnTurn();
+    }
+
+    function closeVnModal() {
+      const modal = document.getElementById('vnModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeVn = null;
+    }
+
+    function renderVnTurn() {
+      if (!activeVn) return;
+      const turn = activeVn.data.turns[activeVn.turnIdx];
+      const badge = document.getElementById('vnSpeakerBadge');
+
+      if (!activeVn.isReplay && turn.prefKey) {
+        activeVn.unlockedPrefs.push(turn.prefKey);
+      }
+
+      if (turn.speaker === '바쿠고') {
+        badge.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-orange-700 text-white';
+        badge.textContent = '💥 바쿠고 카츠키';
+      } else if (turn.speaker === '토도로키') {
+        badge.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-sky-700 text-white';
+        badge.textContent = '❄️ 토도로키 쇼토';
+      } else if (turn.speaker === '그 자식의 아버지' || turn.speaker === '엔데버') {
+        badge.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-red-900 text-amber-100';
+        badge.textContent = '🔥 그 자식의 아버지';
+      } else {
+        badge.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-stone-700 text-stone-100';
+        badge.textContent = '상황';
+      }
+
+      document.getElementById('vnTextBox').textContent = turn.text;
+
+      const box = document.getElementById('vnChoicesBox');
+      box.innerHTML = '';
+
+      if (turn.choices && turn.choices.length) {
+        turn.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left whitespace-normal h-auto min-h-[44px] leading-relaxed btn-base px-3.5 py-3 text-xs sm:text-sm';
+          btn.disabled = !!ch.disabled;
+          btn.textContent = ch.label;
+          btn.onclick = () => {
+            if (ch.disabled) return;
+            if (!activeVn.isReplay) {
+              if (ch.goldCost) {
+                state.gold = Math.max(0, state.gold - ch.goldCost);
+              }
+              if (ch.consumeItemId && getBagQty(ch.consumeItemId) > 0) {
+                addBag(ch.consumeItemId, -1);
+              }
+              if (ch.bonus) activeVn.bonusPts += ch.bonus;
+              if (ch.lover) activeVn.setLover = true;
+              if (ch.marry) activeVn.setMarry = true;
+              if (ch.adoptCat) activeVn.setAdoptCat = true;
+              if (ch.prefKey) activeVn.unlockedPrefs.push(ch.prefKey);
+            }
+            activeVn.turnIdx = ch.next;
+            renderVnTurn();
+          };
+          box.appendChild(btn);
+        });
+      } else {
+        const isLast = turn.end || (typeof turn.next !== 'number' && activeVn.turnIdx >= activeVn.data.turns.length - 1);
+        const btn = document.createElement('button');
+        btn.className = isLast ? 'w-full min-h-[44px] btn-baku py-3 text-xs sm:text-sm' : 'w-full min-h-[44px] btn-base py-3 text-xs sm:text-sm';
+        btn.textContent = isLast ? (activeVn.isReplay ? '다시보기 종료' : '확인') : '다음 ▶';
+        btn.onclick = () => {
+          if (isLast) finishVnEvent();
+          else {
+            activeVn.turnIdx = typeof turn.next === 'number' ? turn.next : activeVn.turnIdx + 1;
+            renderVnTurn();
+          }
+        };
+        box.appendChild(btn);
+      }
+    }
+
+    function finishVnEvent() {
+      const ctx = activeVn;
+      closeVnModal();
+      if (!ctx) return;
+
+      if (ctx.isReplay) {
+        openReplayModal();
+        return;
+      }
+
+      if (ctx.mode === 'quick') {
+        if (ctx.affectionGain > 0) {
+          addAffection(ctx.affectionGain, ctx.reasonText);
+        } else {
+          saveState();
+          renderAll();
+        }
+        return;
+      }
+
+      if (ctx.mode === 'firstDate') {
+        addLog(`📅 ${ctx.data.title} 특별 이벤트 완료! (❤️ 호감도 +${ctx.pts})`);
+        addAffection(ctx.pts, ctx.data.title);
+        return;
+      }
+
+      // 메인 스토리 이벤트 완료 처리
+      const lv = ctx.level;
+      if (!state.seenStories.includes(lv)) {
+        state.seenStories.push(lv);
+      }
+
+      if (ctx.unlockedPrefs && ctx.unlockedPrefs.length) {
+        ctx.unlockedPrefs.forEach(pk => { state.knownPrefs[pk] = true; });
+      }
+      if (ctx.setAdoptCat) {
+        state.hasCat = true;
+        addLog('🐱 비 오는 날 만난 길고양이를 집으로 데려와 함께 살기 시작했다!');
+      }
+      if (ctx.setLover) {
+        state.isLover = true;
+      }
+      if (ctx.setMarry) {
+        state.isLover = true;
+        state.isMarried = true;
+        state.gold += 5000;
+      }
+
+      addLog(`📖 스토리 완료: [${ctx.data.title}]`);
+
+      // 첫만남(0번) 완료 시 최소 Lv.1 보장하여 낚싯대 구하면 바로 1번 진행 가능하게 처리
+      if (lv === 0 && state.affectionLevel === 0) {
+        state.affectionLevel = 1;
+        state.affectionExp = 0;
+        saveState();
+        renderAll();
+        showToast('❤️ 토도로키 호감도 Lv.1 달성!');
+        return;
+      }
+
+      if (ctx.bonusPts > 0) {
+        addAffection(ctx.bonusPts, '스토리 이벤트 완료');
+      } else {
+        saveState();
+        renderAll();
+      }
+    }
+
+    function openReplayModal() {
+      const modal = document.getElementById('replayModal');
+      const body = document.getElementById('replayListBody');
+
+      const storyRows = STORY_META.map(st => {
+        const unlocked = state.seenStories.includes(st.level);
+        return `
+          <div class="card-box p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${unlocked ? '' : 'bg-stone-100 opacity-70'}">
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm leading-snug">${unlocked ? st.title : `🔒 ${st.level === 0 ? '첫만남 이벤트' : '호감도 ' + st.level + ' 이벤트'}`}</div>
+              <div class="text-[11px] text-stone-500 mt-0.5 leading-snug">${unlocked ? `📍 ${st.place} (모든 분기 자유 열람 가능)` : '해당 스토리 이벤트 완료 시 해금'}</div>
+            </div>
+            ${unlocked
+              ? `<button onclick="closeReplayModal(); openStoryEvent(${st.level}, true);" class="btn-baku min-h-[40px] px-3.5 py-2 text-xs w-full sm:w-auto shrink-0">다시보기</button>`
+              : `<span class="px-2.5 py-1.5 rounded bg-stone-200 text-stone-500 text-[11px] font-bold text-center w-full sm:w-auto shrink-0">잠김</span>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      const dateKeys = ['soba', 'beachWalk', 'hill', 'cinema', 'drive', 'home'];
+      const dateRows = dateKeys.map(dk => {
+        const unlocked = state.seenFirstDates.includes(dk);
+        const ev = FIRST_DATE_EVENTS[dk];
+        return `
+          <div class="card-box p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${unlocked ? '' : 'bg-stone-100 opacity-70'}">
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm leading-snug">${unlocked ? ev.title : '🔒 ??? 첫 데이트 특별 이벤트'}</div>
+              <div class="text-[11px] text-stone-500 mt-0.5 leading-snug">${unlocked ? `📍 ${ev.place}` : '해당 데이트를 처음 진행하면 기록됩니다.'}</div>
+            </div>
+            ${unlocked
+              ? `<button onclick="closeReplayModal(); openFirstDateEventModal('${dk}', 0, '', true);" class="btn-todo min-h-[40px] px-3.5 py-2 text-xs w-full sm:w-auto shrink-0">다시보기</button>`
+              : `<span class="px-2.5 py-1.5 rounded bg-stone-200 text-stone-500 text-[11px] font-bold text-center w-full sm:w-auto shrink-0">잠김</span>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="font-black text-xs text-stone-600">❤️ 토도로키 메인 스토리 (${state.seenStories.length} / 11)</div>
+        <div class="space-y-2">${storyRows}</div>
+        <div class="font-black text-xs text-stone-600 pt-3">📅 첫 데이트 특별 이벤트 (${state.seenFirstDates.length} / 6)</div>
+        <div class="space-y-2">${dateRows}</div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReplayModal() {
+      const modal = document.getElementById('replayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* =========================================================================
+       12. 화면 렌더링 (프로필 헤더 & 4대 메인 탭 — 골드 표시 규칙 엄수!)
+       ========================================================================= */
+    function switchMainTab(tab) {
+      state.mainTab = tab;
+      saveState();
+      renderAll();
+    }
+
+    function renderHeaderAndTop() {
+      const season = getSeason();
+
+      // 상단 프로필 날짜·계절 배지 (감성 부연 문구 절대 없음!)
+      const dateBadge = document.getElementById('profileDateBadge');
+      dateBadge.textContent = `${state.year}년차 ${season.icon} ${season.name} ${state.day}일`;
+      dateBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${season.badgeClass}`;
+
+      // 연인 / 약혼 배지 및 길고양이 동거 배지
+      const relBadge = document.getElementById('profileRelationBadge');
+      if (state.isMarried) {
+        relBadge.textContent = '💍 약혼';
+        relBadge.classList.remove('hidden');
+      } else if (state.isLover) {
+        relBadge.textContent = '💑 연인';
+        relBadge.classList.remove('hidden');
+      } else {
+        relBadge.classList.add('hidden');
+      }
+
+      document.getElementById('profileCatBadge').classList.toggle('hidden', !state.hasCat);
+
+      // 상단 프로필 내 보유 골드 표시
+      document.getElementById('profileGoldBadge').textContent = `💰 ${state.gold.toLocaleString()} G`;
+
+      // 원형 행동력 표시
+      let circles = '';
+      for (let i = 0; i < state.maxAp; i++) {
+        circles += i < state.ap ? '🟡' : '⚪';
+      }
+      document.getElementById('apCircles').textContent = circles;
+      document.getElementById('apFraction').textContent = `(${state.ap}/${state.maxAp})`;
+
+      // 4대 능력치
+      document.getElementById('statStr').textContent = state.stats.str;
+      document.getElementById('statAgi').textContent = state.stats.agi;
+      document.getElementById('statInt').textContent = state.stats.int;
+      document.getElementById('statLuk').textContent = state.stats.luk;
+
+      // 토도로키 하트 호감도 바
+      const lv = state.affectionLevel;
+      document.getElementById('todoStatusLabel').textContent = `❤️ 토도로키 호감도 Lv.${lv}`;
+
+      if (lv >= 10) {
+        document.getElementById('todoExpLabel').textContent = 'MAX';
+        document.getElementById('todoExpBar').style.width = '100%';
+      } else {
+        const req = getReqExp(lv);
+        document.getElementById('todoExpLabel').textContent = `${state.affectionExp} / ${req}`;
+        document.getElementById('todoExpBar').style.width = `${Math.min(100, Math.round((state.affectionExp / req) * 100))}%`;
+      }
+
+      const nextStory = getNextTargetStoryInfo();
+      const canPlayStoryNow = !!(nextStory && nextStory.ok);
+      document.getElementById('storyAlertBadge').classList.toggle('hidden', !canPlayStoryNow);
+      document.getElementById('headerEventQuickBtn').classList.toggle('hidden', !canPlayStoryNow);
+
+      ['home', 'work', 'town', 'todo'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', state.mainTab === t);
+      });
+
+      // 다음 날 알림 배너
+      const mb = document.getElementById('morningBanner');
+      if (state.morningNotice && state.mainTab === 'home') {
+        document.getElementById('morningBannerText').textContent = state.morningNotice;
+        mb.classList.remove('hidden');
+      } else {
+        mb.classList.add('hidden');
+      }
+
+      renderCompactLogs();
+    }
+
+    function renderPlayBody() {
+      const container = document.getElementById('playAreaBody');
+      if (state.mainTab === 'home') renderHome(container);
+      else if (state.mainTab === 'work') renderWork(container);
+      else if (state.mainTab === 'town') renderTown(container);
+      else if (state.mainTab === 'todo') renderTodo(container);
+    }
+
+    /* ---------------- [탭 1: 🏠 집] (플레이 칸 내 골드 표시 없음!) ---------------- */
+    function setHomeSub(sub) {
+      state.homeSub = sub;
+      saveState();
+      renderPlayBody();
+    }
+    function setDexFilter(f) {
+      state.dexFilter = f;
+      saveState();
+      renderPlayBody();
+    }
+
+    function renderHome(container) {
+      const discCount = getDiscoveredCount();
+      const readyPlots = state.plots.filter(p => p.cropId && p.daysLeft === 0).length;
+      const nextRec = RECIPES.find(r => r.reqDex > discCount);
+
+      let subContent = '';
+
+      if (state.homeSub === 'dex') {
+        const filters = [
+          { id: 'all', name: `전체 (${TOTAL_CODEX_COUNT})` },
+          { id: 'crop', name: '🌱 작물 (12)' },
+          { id: 'fruit', name: '🍎 과일 (16)' },
+          { id: 'fish', name: '🐟 물고기 (40)' },
+          { id: 'gem', name: '💎 보석 (10)' },
+          { id: 'dish', name: '🍳 요리 (8)' }
+        ];
+        const items = Object.values(CODEX).filter(it => state.dexFilter === 'all' || it.cat === state.dexFilter);
+        const pct = Math.round((discCount / TOTAL_CODEX_COUNT) * 100);
+
+        subContent = `
+          <div class="card-box p-3 sm:p-3.5 space-y-2.5 bg-stone-50">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs sm:text-sm">
+              <span class="font-black leading-snug">📚 수집 달성도: ${discCount} / ${TOTAL_CODEX_COUNT} (${pct}%) · 해금 레시피 ${getUnlockedRecipeCount()}/8종</span>
+              <span class="text-xs font-bold text-orange-800 leading-snug">
+                ${nextRec ? `🍳 다음 레시피 [${nextRec.icon} ${nextRec.name}] 해금까지 ${nextRec.reqDex - discCount}종 남음 (목표 ${nextRec.reqDex}종)` : '✨ 모든 도감 요리 레시피(8종) 해금 완료!'}
+              </span>
+            </div>
+            <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-600 transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${filters.map(f => `
+                <button onclick="setDexFilter('${f.id}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-bold border ${state.dexFilter === f.id ? 'bg-stone-800 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300'}">
+                  ${f.name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-[380px] overflow-y-auto touch-scroll pr-1">
+            ${items.map(it => {
+              const found = !!state.discovered[it.id];
+              if (!found) {
+                return `
+                  <div class="p-2.5 rounded-lg bg-stone-200/70 border border-dashed border-stone-400">
+                    <div class="font-bold text-xs text-stone-600">???</div>
+                    <div class="text-[11px] text-stone-500 mt-0.5 leading-snug">${it.hint}</div>
+                  </div>
+                `;
+              }
+              return `
+                <div class="card-box p-2.5 flex flex-col justify-between">
+                  <div class="flex flex-wrap items-start justify-between gap-1">
+                    <span class="font-bold text-xs text-stone-900 leading-snug">${it.icon} ${it.name}</span>
+                    ${getRarityBadgeHtml(it.rarity)}
+                  </div>
+                  <div class="text-[11px] text-stone-500 mt-1.5 leading-snug">${it.hint} · 판매가 ${it.sellPrice} G</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.homeSub === 'bag') {
+        const ownedTools = [];
+        if (state.upgrades.fishingRod) ownedTools.push('🎣 낚싯대');
+        if (state.upgrades.trowel) ownedTools.push('⛏️ 모종삽');
+        if (state.upgrades.sword) ownedTools.push('🗡️ 칼');
+
+        const ownedSeeds = Object.keys(state.seedsBag).filter(id => state.seedsBag[id] > 0 && SEEDS[id]);
+        const ownedItems = Object.keys(state.bag).filter(id => state.bag[id] > 0 && CODEX[id]);
+
+        subContent = `
+          <div class="card-box p-3 sm:p-3.5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-stone-200">
+              <div class="text-xs text-stone-700 flex flex-wrap items-center gap-1.5">
+                <span class="font-bold">🛠️ 보유 도구:</span>
+                ${ownedTools.length ? ownedTools.map(t => `<span class="px-2 py-0.5 rounded bg-stone-200 text-stone-800 font-bold">${t}</span>`).join('') : '<span class="text-stone-400">없음</span>'}
+              </div>
+              <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-1.5 w-full sm:w-auto">
+                <button onclick="sellBulkByType('fish_crop')" class="btn-base min-h-[38px] px-3 py-1.5 text-xs">🐟·🌱 물고기·작물 일괄 판매</button>
+                <button onclick="sellBulkByType('extra')" class="btn-base min-h-[38px] px-3 py-1.5 text-xs">1개씩 남기고 여분 판매</button>
+              </div>
+            </div>
+
+            ${ownedSeeds.length ? `
+              <div class="flex flex-wrap items-center gap-1.5 pb-2 border-b border-stone-200 text-xs">
+                <span class="font-bold text-stone-700 mr-1">🌱 보유 씨앗:</span>
+                ${ownedSeeds.map(sid => `<span class="px-2 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">${SEEDS[sid].icon} ${SEEDS[sid].name} ${state.seedsBag[sid]}개</span>`).join('')}
+              </div>
+            ` : ''}
+
+            <div class="space-y-2 max-h-[340px] overflow-y-auto touch-scroll pr-1">
+              ${ownedItems.length ? ownedItems.map(id => {
+                const it = CODEX[id];
+                const qty = state.bag[id];
+                return `
+                  <div class="p-3 rounded-lg bg-stone-50 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                    <div class="flex flex-wrap items-center gap-1.5 leading-snug">
+                      ${getRarityBadgeHtml(it.rarity)}
+                      <span class="font-bold text-stone-900">${it.icon} ${it.name}</span>
+                      <span class="font-black text-amber-800">${qty}개</span>
+                      <span class="text-stone-500">(개당 ${it.sellPrice} G)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                      ${it.cat === 'dish' ? `<button onclick="eatCookedDish('${id}')" ${state.ateDishToday ? 'disabled' : ''} class="btn-todo flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 text-xs">🍽️ 먹기 (AP+2)</button>` : ''}
+                      <button onclick="sellItem('${id}', 'one')" class="btn-base flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 text-xs">1개 판매</button>
+                      <button onclick="sellItem('${id}', 'all')" class="btn-baku flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 text-xs">모두 판매</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<div class="py-8 text-center text-xs text-stone-500">🎒 가방에 보관 중인 물품이 없습니다.</div>'}
+            </div>
+          </div>
+        `;
+      } else if (state.homeSub === 'kitchen') {
+        const nonZeroGroceries = Object.keys(GROCERIES).filter(id => getFridgeQty(id) >= 1);
+
+        subContent = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <!-- 식재료 목록 (0개 절대 미표시) -->
+            <div class="lg:col-span-5 card-box p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-stone-200">
+                <h3 class="font-black text-sm text-stone-900">🧊 보관 중인 식재료</h3>
+                <button onclick="switchMainTab('town'); state.townSub='grocery'; renderAll();" class="min-h-[34px] px-2 py-1 text-xs font-bold text-sky-800 underline">🥬 식료품점 이동</button>
+              </div>
+              ${nonZeroGroceries.length > 0 ? `
+                <div class="space-y-1.5">
+                  ${nonZeroGroceries.map(id => `
+                    <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200 flex items-center justify-between gap-2 text-xs">
+                      <span class="font-bold text-stone-800 leading-snug">${GROCERIES[id].icon} ${GROCERIES[id].name}</span>
+                      <span class="font-black text-sky-800 shrink-0">${getFridgeQty(id)}개</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="py-8 text-center text-xs text-stone-500">보관 중인 식재료가 없습니다.</div>
+              `}
+            </div>
+
+            <!-- 요리 제작 -->
+            <div class="lg:col-span-7 card-box p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-stone-200">
+                <h3 class="font-black text-sm text-stone-900">🍳 요리 제작 (${getUnlockedRecipeCount()} / 8 레시피)</h3>
+                <span class="text-xs text-stone-500">수집 도감 등록 수에 따라 해금</span>
+              </div>
+
+              ${!state.upgrades.kitchen ? `
+                <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <span class="font-bold leading-relaxed">🪑 마을 가구점에서 [🍳 부엌 증축]을 완료하면 요리할 수 있습니다.</span>
+                  <button onclick="switchMainTab('town'); state.townSub='furniture'; renderAll();" class="btn-base min-h-[38px] px-3 py-1.5 text-xs w-full sm:w-auto shrink-0">가구점 이동</button>
+                </div>
+              ` : ''}
+
+              <div class="space-y-2 max-h-[340px] overflow-y-auto touch-scroll pr-1">
+                ${RECIPES.map(r => {
+                  const unlocked = discCount >= r.reqDex;
+                  if (!unlocked) {
+                    return `
+                      <div class="p-3 rounded-lg bg-stone-100 border border-stone-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-stone-500">
+                        <span class="font-bold leading-snug">🔒 ??? — 수집 도감 ${r.reqDex}종 달성 시 해금 (현재 ${discCount}종)</span>
+                        <span class="px-2.5 py-1 rounded bg-stone-200 text-[11px] font-bold self-start sm:self-auto shrink-0">미해금</span>
+                      </div>
+                    `;
+                  }
+                  const reqParts = Object.keys(r.ingredients).map(ingId => {
+                    const need = r.ingredients[ingId];
+                    const have = getFridgeQty(ingId);
+                    return `${GROCERIES[ingId].icon} ${GROCERIES[ingId].name} ${need}개(보유 ${have})`;
+                  }).join(', ');
+                  const cookable = canCook(r);
+
+                  return `
+                    <div class="p-3 rounded-lg bg-stone-50 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                      <div class="min-w-0">
+                        <div class="font-bold text-stone-900 leading-snug">${r.icon} ${r.name} <span class="text-stone-500 font-normal">(판매가 ${r.sellPrice} G · 가방 ${getBagQty(r.id)}개)</span></div>
+                        <div class="text-[11px] text-stone-600 mt-1 leading-relaxed">재료: ${reqParts}</div>
+                      </div>
+                      <button onclick="cookRecipe('${r.id}')" ${!cookable ? 'disabled' : ''} class="btn-baku min-h-[40px] px-4 py-2 text-xs w-full sm:w-auto shrink-0">요리하기</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="card-box p-3 bg-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 leading-snug">
+            <span>집 등급: <strong>${getHouseTitle()}</strong></span>
+            <span class="text-stone-400 hidden sm:inline">|</span>
+            <span>🍳 부엌: <strong>${state.upgrades.kitchen ? '설치 완료' : '미설치'}</strong></span>
+            <span class="text-stone-400 hidden sm:inline">|</span>
+            <span>🌱 개방 텃밭: <strong>${getUnlockedPlotCount()} / 8칸</strong></span>
+            ${state.hasCat ? `<span class="text-stone-400 hidden sm:inline">|</span><span class="text-emerald-800 font-bold">🐱 길고양이와 동거 중</span>` : ''}
+          </div>
+          ${readyPlots > 0 ? `<button onclick="switchMainTab('work'); state.workSub='farm'; renderAll();" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold w-full sm:w-auto">🧺 수확 가능 작물 ${readyPlots}칸</button>` : ''}
+        </div>
+
+        <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
+          <button onclick="setHomeSub('dex')" class="sub-tab min-h-[42px] px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm ${state.homeSub === 'dex' ? 'active' : ''}">📚 수집 도감 (${discCount}/${TOTAL_CODEX_COUNT})</button>
+          <button onclick="setHomeSub('bag')" class="sub-tab min-h-[42px] px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm ${state.homeSub === 'bag' ? 'active' : ''}">🎒 가방</button>
+          <button onclick="setHomeSub('kitchen')" class="sub-tab min-h-[42px] px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm ${state.homeSub === 'kitchen' ? 'active' : ''}">🍳 부엌</button>
+        </div>
+
+        ${subContent}
+      `;
+    }
+
+    /* ---------------- [탭 2: 🌾 농사/채집/낚시/광산] (플레이 칸 내 골드 표시 없음!) ---------------- */
+    function setWorkSub(sub) {
+      state.workSub = sub;
+      saveState();
+      renderPlayBody();
+    }
+
+    function renderWork(container) {
+      const season = getSeason();
+      const remainDays = DAYS_PER_SEASON - state.day;
+      let body = '';
+
+      if (state.workSub === 'farm') {
+        if (!season.canFarm) {
+          body = `
+            <div class="card-box p-5 sm:p-6 text-center space-y-2 bg-sky-50/50 border-sky-200">
+              <div class="font-black text-base text-stone-800 leading-snug">❄️ 겨울에는 땅이 얼어붙어 농사를 지을 수 없습니다.</div>
+              <p class="text-xs text-stone-600 leading-relaxed">🌸 봄 1일이 되면 다시 씨앗을 심을 수 있습니다. 겨울 동안에는 🍎 채집, 🎣 낚시, ⛏️ 광산 탐험을 진행해 보세요.</p>
+            </div>
+          `;
+        } else {
+          body = `
+            <div class="card-box p-3 bg-stone-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="font-bold text-stone-800">
+                ${season.icon} ${season.name} 남은 일수: <span class="text-orange-700 font-black">${remainDays}일</span>
+              </div>
+              <button onclick="switchMainTab('town'); state.townSub='shop'; renderAll();" class="btn-base min-h-[38px] px-3 py-1.5 text-xs">🏪 상점으로 이동</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              ${state.plots.map((p, idx) => {
+                const unlocked = isPlotUnlocked(idx);
+                if (!unlocked) {
+                  return `
+                    <div class="p-3.5 rounded-lg bg-stone-200/75 border border-dashed border-stone-400 flex flex-col justify-between min-h-[145px]">
+                      <div class="flex items-center justify-between gap-1 text-xs">
+                        <span class="font-bold text-stone-600">텃밭 ${idx + 1}번</span>
+                        <span class="px-1.5 py-0.5 rounded bg-stone-300 text-stone-700 text-[10px] font-bold">잠김</span>
+                      </div>
+                      <div class="text-xs text-stone-700 text-center py-4 font-bold leading-snug">${getPlotLockLabel(idx)}</div>
+                      <div></div>
+                    </div>
+                  `;
+                }
+
+                if (!p.cropId) {
+                  return `
+                    <div class="card-box p-3.5 flex flex-col justify-between space-y-2.5 min-h-[155px]">
+                      <div class="flex items-center justify-between gap-1 text-xs">
+                        <span class="font-black text-stone-800">🌱 텃밭 ${idx + 1}번</span>
+                        <span class="text-[11px] text-stone-500">빈 밭</span>
+                      </div>
+                      <div class="grid grid-cols-2 sm:grid-cols-1 gap-1.5">
+                        ${season.seeds.map(sid => {
+                          const s = SEEDS[sid];
+                          const cnt = getSeedQty(sid);
+                          return `
+                            <button onclick="plantSeedOnPlot(${idx}, '${sid}')" ${cnt <= 0 ? 'disabled' : ''} class="w-full btn-base min-h-[38px] px-2.5 py-1.5 text-xs flex items-center justify-between gap-1">
+                              <span class="text-left leading-snug">${s.icon} ${CODEX[s.cropId].name} (${s.growDays}일)</span>
+                              <span class="shrink-0">${cnt}개</span>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                }
+
+                const crop = CODEX[p.cropId];
+                if (p.daysLeft > 0) {
+                  const pct = Math.round(((p.totalDays - p.daysLeft) / p.totalDays) * 100);
+                  return `
+                    <div class="card-box p-3.5 flex flex-col justify-between space-y-2.5 min-h-[155px]">
+                      <div class="flex items-center justify-between gap-1 text-xs">
+                        <span class="font-black text-stone-900">🌿 텃밭 ${idx + 1}번</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[11px] font-bold">${p.daysLeft}일 남음</span>
+                      </div>
+                      <div class="space-y-1.5">
+                        <div class="font-bold text-sm text-stone-900">${crop.icon} ${crop.name}</div>
+                        <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+                          <div class="h-full bg-emerald-600 transition-all" style="width:${Math.max(14, pct)}%"></div>
+                        </div>
+                      </div>
+                      <button onclick="tendSinglePlot(${idx})" ${p.tendedToday ? 'disabled' : ''} class="w-full btn-base min-h-[40px] py-2 text-xs">
+                        ${p.tendedToday ? '✔ 오늘 돌봄 완료' : '💧 돌보기 (AP 1)'}
+                      </button>
+                    </div>
+                  `;
+                }
+
+                return `
+                  <div class="card-box p-3.5 border-amber-500 bg-amber-50/70 flex flex-col justify-between space-y-2.5 min-h-[155px]">
+                    <div class="flex items-center justify-between gap-1 text-xs">
+                      <span class="font-black text-stone-900">✨ 텃밭 ${idx + 1}번</span>
+                      <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-bold">수확 가능</span>
+                    </div>
+                    <div>
+                      <div class="font-black text-sm text-stone-900">${crop.icon} ${crop.name}</div>
+                      <div class="text-xs text-stone-600 mt-0.5 leading-snug">판매가 ${crop.sellPrice} G · 🧠 지력 +${p.intGain}</div>
+                    </div>
+                    <button onclick="harvestPlot(${idx})" class="w-full btn-baku min-h-[40px] py-2 text-xs">🧺 수확하기</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+      } else if (state.workSub === 'forage') {
+        const res = state.lastResults.forage;
+        body = `
+          <div class="card-box p-3.5 sm:p-4 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
+              <div>
+                <h3 class="font-black text-sm sm:text-base text-stone-900">${season.icon} ${season.name} 숲 채집</h3>
+                <p class="text-xs text-stone-600 mt-1 leading-relaxed">🍀 운이 높을수록 희귀한 제철 과일을 얻거나 보너스 골드·추가 능력치·보석·호감도 행운이 발동합니다.</p>
+              </div>
+              <button onclick="doForageAction()" class="btn-baku min-h-[44px] px-5 py-2.5 text-xs sm:text-sm w-full sm:w-auto shrink-0">🍎 채집하기 (AP 1)</button>
+            </div>
+
+            <div class="p-3.5 sm:p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+              <div class="text-xs font-black text-stone-600">📋 행동 결과</div>
+              ${res ? `
+                <div class="text-sm font-bold text-stone-900 flex flex-wrap items-center gap-1.5 leading-snug">
+                  ${getRarityBadgeHtml(res.rarity)}
+                  <span>${res.fruitIcon} ${res.fruitName} 1개 획득!</span>
+                  <span class="text-xs text-stone-500 font-normal">(판매가 ${res.sellPrice} G)</span>
+                  ${res.isNew ? '<span class="px-1.5 py-0.5 rounded bg-orange-600 text-white text-[10px] font-bold">📚 도감 신규</span>' : ''}
+                </div>
+                <div class="text-xs text-emerald-800 font-bold leading-snug">능력치 상승: ${res.statText}</div>
+                ${res.extras && res.extras.length ? res.extras.map(ex => `<div class="text-xs text-amber-900 font-bold leading-relaxed">${ex}</div>`).join('') : '<div class="text-xs text-stone-500">추가 행운 발동 없음</div>'}
+              ` : `
+                <div class="text-xs text-stone-500 py-2">아직 실행한 채집 결과가 없습니다.</div>
+              `}
+            </div>
+          </div>
+        `;
+      } else if (state.workSub === 'fish') {
+        const res = state.lastResults.fish;
+        body = `
+          <div class="card-box p-3.5 sm:p-4 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
+              <div>
+                <h3 class="font-black text-sm sm:text-base text-stone-900">${season.icon} ${season.name} 바다 낚시</h3>
+                <p class="text-xs text-stone-600 mt-1 leading-relaxed">한 번에 단일 어종 1종만 잡히며, 🍀 운이 높을수록 비싼 고급 어종이 낚이거나 최대 3마리까지 한꺼번에 잡힙니다.</p>
+                <p class="text-xs font-bold mt-1.5 leading-snug ${state.upgrades.fishingRod ? 'text-emerald-800' : 'text-red-700'}">
+                  🎣 낚싯대: ${state.upgrades.fishingRod ? '보유 중' : '미보유 (🏪 마을 상점에서 구매 필요)'}
+                </p>
+              </div>
+              <button onclick="doFishAction()" ${!state.upgrades.fishingRod ? 'disabled' : ''} class="btn-baku min-h-[44px] px-5 py-2.5 text-xs sm:text-sm w-full sm:w-auto shrink-0">🎣 낚시하기 (AP 1)</button>
+            </div>
+
+            <div class="p-3.5 sm:p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+              <div class="text-xs font-black text-stone-600">📋 행동 결과</div>
+              ${res ? `
+                <div class="text-sm font-bold text-stone-900 flex flex-wrap items-center gap-1.5 leading-snug">
+                  ${getRarityBadgeHtml(res.rarity)}
+                  <span>${res.fishIcon} ${res.fishName} ${res.qty}마리 포획!</span>
+                  <span class="text-xs text-stone-500 font-normal">(마리당 ${res.unitPrice} G · 총 가치 ${res.totalValue} G)</span>
+                  ${res.isNew ? '<span class="px-1.5 py-0.5 rounded bg-orange-600 text-white text-[10px] font-bold">📚 도감 신규</span>' : ''}
+                </div>
+                <div class="text-xs text-sky-800 font-bold leading-snug">능력치 상승: ${res.statText}</div>
+              ` : `
+                <div class="text-xs text-stone-500 py-2">아직 실행한 낚시 결과가 없습니다.</div>
+              `}
+            </div>
+          </div>
+        `;
+      } else if (state.workSub === 'mine') {
+        const res = state.lastResults.mine;
+        body = `
+          <div class="card-box p-3.5 sm:p-4 space-y-4">
+            <div class="space-y-3 pb-3 border-b border-stone-200">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-black text-sm sm:text-base text-stone-900">⛏️ 마을 광산 탐험</h3>
+                  <p class="text-xs text-stone-600 mt-1 leading-relaxed">🍀 운과 🗡️ 칼 보유 여부에 따라 한 번에 내려가는 층수가 증가하며, 100층 최초 달성 시 5,000 G 보상을 받습니다.</p>
+                  <p class="text-xs font-bold mt-1.5 text-stone-700 leading-snug">🗡️ 칼: ${state.upgrades.sword ? '보유 중 (심층 하강 보너스)' : '미보유'}</p>
+                </div>
+                <button onclick="doMineAction()" class="btn-baku min-h-[44px] px-5 py-2.5 text-xs sm:text-sm w-full sm:w-auto shrink-0">⛏️ 광산 탐험 (AP 1)</button>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-bold text-stone-700">
+                  <span>최고 도달 층수</span>
+                  <span>${state.mineFloor} / 100층</span>
+                </div>
+                <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-amber-600 transition-all duration-300" style="width:${state.mineFloor}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 sm:p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+              <div class="text-xs font-black text-stone-600">📋 행동 결과</div>
+              ${res ? `
+                <div class="text-sm font-bold text-stone-900 leading-snug">
+                  ${res.prevFloor >= 100
+                    ? `⛏️ 100층 심층 광맥 탐사 완료 (${res.descended}층 상당 돌파)`
+                    : `⛏️ ${res.prevFloor}층 → ${res.newFloor}층 도달 (${res.descended}층 하강)`}
+                </div>
+                <div class="text-xs font-bold text-amber-800">💰 획득 골드: +${res.earnedGold.toLocaleString()} G</div>
+                ${res.milestoneBonus > 0 ? `<div class="text-xs font-black text-red-700 leading-snug">🏆 100층 최초 달성 축하 보너스: +${res.milestoneBonus.toLocaleString()} G!</div>` : ''}
+                ${res.gemInfo
+                  ? `<div class="text-xs font-bold text-stone-800 flex flex-wrap items-center gap-1.5 leading-snug">💎 획득 보석: ${getRarityBadgeHtml(res.gemInfo.rarity)} ${res.gemInfo.icon} ${res.gemInfo.name} 1개 (판매가 ${res.gemInfo.sellPrice} G) ${res.gemInfo.isNew ? '<span class="px-1.5 py-0.5 rounded bg-orange-600 text-white text-[10px]">📚 도감 신규</span>' : ''}</div>`
+                  : `<div class="text-xs text-stone-500">이번 탐험에서는 보석을 발견하지 못했습니다.</div>`}
+                <div class="text-xs text-orange-800 font-bold">능력치 상승: ${res.statText}</div>
+              ` : `
+                <div class="text-xs text-stone-500 py-2">아직 실행한 광산 탐험 결과가 없습니다.</div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
+          <button onclick="setWorkSub('farm')" class="sub-tab min-h-[42px] px-3 sm:px-4 py-2 text-xs sm:text-sm ${state.workSub === 'farm' ? 'active' : ''}">🌱 농사</button>
+          <button onclick="setWorkSub('forage')" class="sub-tab min-h-[42px] px-3 sm:px-4 py-2 text-xs sm:text-sm ${state.workSub === 'forage' ? 'active' : ''}">🍎 채집</button>
+          <button onclick="setWorkSub('fish')" class="sub-tab min-h-[42px] px-3 sm:px-4 py-2 text-xs sm:text-sm ${state.workSub === 'fish' ? 'active' : ''}">🎣 낚시</button>
+          <button onclick="setWorkSub('mine')" class="sub-tab min-h-[42px] px-3 sm:px-4 py-2 text-xs sm:text-sm ${state.workSub === 'mine' ? 'active' : ''}">⛏️ 광산</button>
+        </div>
+        ${body}
+      `;
+    }
+
+    /* ---------------- [탭 3: 🏘️ 마을] (오직 마을 플레이 칸 헤더 우측 상단에만 보유 골드 표시!) ---------------- */
+    function setTownSub(sub) {
+      state.townSub = sub;
+      saveState();
+      renderPlayBody();
+    }
+
+    function renderTown(container) {
+      const season = getSeason();
+      let body = '';
+
+      if (state.townSub === 'shop') {
+        const tools = [
+          { key: 'fishingRod', icon: '🎣', name: '낚싯대', price: 150, desc: '바다 낚시 해금' },
+          { key: 'trowel', icon: '⛏️', name: '모종삽', price: 300, desc: '농사 텃밭 2칸 추가 확장' },
+          { key: 'sword', icon: '🗡️', name: '칼', price: 450, desc: '광산 심층 탐험 도구 (하강 층수 증가)' }
+        ];
+        const unbought = tools.filter(t => !state.upgrades[t.key]);
+        const bought = tools.filter(t => state.upgrades[t.key]);
+
+        const renderToolCard = (t, isDone) => `
+          <div class="card-box p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isDone ? 'bg-stone-100 opacity-75' : ''}">
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-stone-900 leading-snug">${t.icon} ${t.name}</div>
+              <div class="text-xs text-stone-600 mt-0.5 leading-relaxed">${t.desc}</div>
+            </div>
+            <button onclick="buyFacilityOrTool('${t.key}', ${t.price})" ${isDone ? 'disabled' : ''} class="btn-baku min-h-[40px] px-4 py-2 text-xs w-full sm:w-auto shrink-0">
+              ${isDone ? '✔ 구매 완료' : `💰 ${t.price.toLocaleString()} G`}
+            </button>
+          </div>
+        `;
+
+        const seedRows = season.canFarm ? season.seeds.map(sid => {
+          const s = SEEDS[sid];
+          const crop = CODEX[s.cropId];
+          return `
+            <div class="card-box p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm text-stone-900 leading-snug">${s.icon} ${s.name} <span class="text-xs text-stone-500 font-normal">(보유 ${getSeedQty(sid)}개)</span></div>
+                <div class="text-xs text-stone-600 mt-0.5 leading-relaxed">재배 ${s.growDays}일 · 수확물 판매가 ${crop.sellPrice} G · 🧠 지력 +${s.intGain}</div>
+              </div>
+              <div class="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+                <button onclick="buySeed('${sid}', 1)" class="btn-base min-h-[40px] px-3 py-2 text-xs">1개 (${s.buyPrice} G)</button>
+                <button onclick="buySeed('${sid}', 5)" class="btn-base min-h-[40px] px-3 py-2 text-xs">5개 (${s.buyPrice * 5} G)</button>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="card-box p-4 text-xs text-stone-600 bg-stone-50">❄️ 겨울에는 씨앗을 판매하지 않습니다.</div>`;
+
+        body = `
+          <div class="space-y-3">
+            ${unbought.length ? `
+              <div class="space-y-2">
+                <div class="text-xs font-black text-stone-700">🛠️ 필수 생활 도구</div>
+                ${unbought.map(t => renderToolCard(t, false)).join('')}
+              </div>
+            ` : ''}
+
+            <div class="space-y-2">
+              <div class="text-xs font-black text-stone-700">${season.icon} ${season.name} 계절 씨앗</div>
+              ${seedRows}
+            </div>
+
+            ${bought.length ? `
+              <div class="space-y-2 pt-1">
+                <div class="text-xs font-bold text-stone-500">✔ 구매 완료한 도구</div>
+                ${bought.map(t => renderToolCard(t, true)).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (state.townSub === 'grocery') {
+        body = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${Object.values(GROCERIES).map(g => {
+              const usedIn = getRecipesUsingIngredient(g.id);
+              const held = getFridgeQty(g.id);
+              return `
+                <div class="card-box p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div class="min-w-0">
+                    <div class="font-bold text-xs sm:text-sm text-stone-900 leading-snug">
+                      ${g.icon} ${g.name}
+                      <span class="text-xs text-sky-800 font-bold ml-1">(보유 ${held}개)</span>
+                    </div>
+                    <div class="text-xs text-stone-600 mt-1 leading-relaxed">필요 레시피: ${usedIn.join(', ')}</div>
+                  </div>
+                  <div class="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+                    <button onclick="buyGrocery('${g.id}', 1)" class="btn-base min-h-[40px] px-3 py-2 text-xs">1개 (${g.price} G)</button>
+                    <button onclick="buyGrocery('${g.id}', 3)" class="btn-base min-h-[40px] px-3 py-2 text-xs">3개 (${g.price * 3} G)</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.townSub === 'furniture') {
+        // 부연 설명 "(토도로키 집 초대 조건)" 완전히 삭제 & 집 1단계/2단계 개조 및 부엌 증축 구성
+        const lv1Done = state.houseLevel >= 1;
+        const lv2Done = state.houseLevel >= 2;
+        const canBuyLv2 = state.houseLevel === 1;
+
+        body = `
+          <div class="space-y-2.5">
+            <div class="card-box p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${lv1Done ? 'bg-stone-100 opacity-80' : ''}">
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-stone-900 leading-snug">🏠 집 1단계 개조</div>
+                <div class="text-xs text-stone-600 mt-1 leading-relaxed">농가 주택을 넓고 쾌적하게 증축합니다. (텃밭 2칸 추가 개방)</div>
+              </div>
+              <button onclick="buyHouseUpgrade(1, 2500)" ${lv1Done ? 'disabled' : ''} class="btn-baku min-h-[42px] px-4 py-2 text-xs w-full sm:w-auto shrink-0">
+                ${lv1Done ? '✔ 개조 완료' : '💰 2,500 G 구매'}
+              </button>
+            </div>
+
+            <div class="card-box p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${lv2Done ? 'bg-stone-100 opacity-80' : (!canBuyLv2 ? 'bg-stone-50 opacity-75' : '')}">
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-stone-900 leading-snug">🏡 집 2단계 개조</div>
+                <div class="text-xs text-stone-600 mt-1 leading-relaxed">2층 공간과 넓은 테라스를 갖춘 완성형 저택으로 증축합니다.${!lv1Done ? ' (집 1단계 개조 완료 후 구매 가능)' : ''}</div>
+              </div>
+              <button onclick="buyHouseUpgrade(2, 6000)" ${!canBuyLv2 ? 'disabled' : ''} class="btn-baku min-h-[42px] px-4 py-2 text-xs w-full sm:w-auto shrink-0">
+                ${lv2Done ? '✔ 개조 완료' : (!lv1Done ? '🔒 1단계 필요' : '💰 6,000 G 구매')}
+              </button>
+            </div>
+
+            <div class="card-box p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${state.upgrades.kitchen ? 'bg-stone-100 opacity-80' : ''}">
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-stone-900 leading-snug">🍳 부엌 증축</div>
+                <div class="text-xs text-stone-600 mt-1 leading-relaxed">집 안에 조리 시설을 설치하여 요리를 만들 수 있습니다.</div>
+              </div>
+              <button onclick="buyFacilityOrTool('kitchen', 1800)" ${state.upgrades.kitchen ? 'disabled' : ''} class="btn-baku min-h-[42px] px-4 py-2 text-xs w-full sm:w-auto shrink-0">
+                ${state.upgrades.kitchen ? '✔ 증축 완료' : '💰 1,800 G 구매'}
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.townSub === 'cinema') {
+        if (!state.upgrades.cinemaFixed) {
+          const canFix = state.gold >= 2000 && state.stats.str >= 15 && state.ap >= 2;
+          body = `
+            <div class="card-box p-4 sm:p-5 space-y-3 bg-stone-50">
+              <h3 class="font-black text-base text-stone-900 leading-snug">🎬 낡은 마을 영화관 수리</h3>
+              <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">오래 방치되어 고장 난 영화관입니다. 수리하면 능력치에 따른 다양한 상영작을 관람할 수 있습니다.</p>
+              <div class="flex flex-wrap gap-2 text-xs font-bold">
+                <span class="px-2.5 py-1.5 rounded-lg border ${state.gold >= 2000 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-red-50 border-red-300 text-red-800'}">💰 비용: 2,000 G</span>
+                <span class="px-2.5 py-1.5 rounded-lg border ${state.stats.str >= 15 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-red-50 border-red-300 text-red-800'}">💪 필요 능력치: 힘 15 이상 (현재 ${state.stats.str})</span>
+                <span class="px-2.5 py-1.5 rounded-lg border ${state.ap >= 2 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-red-50 border-red-300 text-red-800'}">🟡 필요 행동력: AP 2 소모 (현재 ${state.ap})</span>
+              </div>
+              <div class="pt-1">
+                <button onclick="buyFacilityOrTool('cinemaFixed', 2000)" ${!canFix ? 'disabled' : ''} class="btn-baku min-h-[44px] w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm">
+                  🔨 영화관 수리하기 (2,000 G · 힘 15 · AP 2)
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          body = `
+            <div class="space-y-2.5">
+              <div class="text-xs text-stone-600 font-bold leading-relaxed">🎬 보유한 힘/민첩/지력/운 수치에 따라 관람 가능한 상영작이 해금됩니다. (단독 관람: 150 G · AP 1)</div>
+              ${MOVIES.map(m => {
+                const ok = !m.reqStat || state.stats[m.reqStat] >= m.reqVal;
+                return `
+                  <div class="card-box p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${ok ? '' : 'bg-stone-100 opacity-70'}">
+                    <div class="min-w-0">
+                      <div class="font-bold text-xs sm:text-sm text-stone-900 leading-snug">${m.icon} ${m.title}</div>
+                      <div class="text-xs text-stone-600 mt-0.5 leading-relaxed">조건: ${m.reqText} · 관람 효과: ${m.bonusText}</div>
+                    </div>
+                    <button onclick="watchMovieAlone('${m.id}')" ${!ok ? 'disabled' : ''} class="btn-base min-h-[40px] px-3.5 py-2 text-xs w-full sm:w-auto shrink-0">
+                      ${ok ? '🎟️ 관람 (150 G · AP 1)' : '🔒 조건 미달'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+      } else if (state.townSub === 'car') {
+        const price = 10000;
+        const pct = state.upgrades.car ? 100 : Math.min(100, Math.floor((state.gold / price) * 100));
+        body = `
+          <div class="card-box p-4 sm:p-5 space-y-3.5 bg-stone-50">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-black text-base text-stone-900 leading-snug">🏎️ 포르쉐 911 카레라 GTS</h3>
+                <p class="text-xs text-stone-600 mt-1 leading-relaxed">카센터 최고급 스포츠카입니다. 큰돈을 모아 출고하면 해안도로 드라이브를 즐길 수 있습니다.</p>
+              </div>
+              <span class="font-black text-sm sm:text-base text-amber-900 shrink-0">💰 10,000 G</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex flex-wrap justify-between gap-1 text-xs font-bold text-stone-700">
+                <span>목표 금액 달성률</span>
+                <span>${state.upgrades.car ? '✔ 출고 완료' : `${state.gold.toLocaleString()} / 10,000 G (${pct}%)`}</span>
+              </div>
+              <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+                <div class="h-full bg-orange-600 transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <button onclick="buyFacilityOrTool('car', 10000)" ${state.upgrades.car ? 'disabled' : ''} class="btn-baku min-h-[44px] w-full py-2.5 text-xs sm:text-sm">
+              ${state.upgrades.car ? '🏎️ 포르쉐 911 카레라 GTS 보유 중' : '💰 10,000 G 구매하기'}
+            </button>
+          </div>
+        `;
+      }
+
+      // 오직 마을 플레이 칸 헤더 우측 상단에서만 보유 골드 표시!
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-stone-300/70">
+          <div class="flex flex-wrap gap-1.5 sm:gap-2 order-2 sm:order-1">
+            <button onclick="setTownSub('shop')" class="sub-tab flex-1 sm:flex-initial min-h-[40px] px-3 py-1.5 text-xs sm:text-sm ${state.townSub === 'shop' ? 'active' : ''}">🏪 상점</button>
+            <button onclick="setTownSub('grocery')" class="sub-tab flex-1 sm:flex-initial min-h-[40px] px-3 py-1.5 text-xs sm:text-sm ${state.townSub === 'grocery' ? 'active' : ''}">🥬 식료품점</button>
+            <button onclick="setTownSub('furniture')" class="sub-tab flex-1 sm:flex-initial min-h-[40px] px-3 py-1.5 text-xs sm:text-sm ${state.townSub === 'furniture' ? 'active' : ''}">🪑 가구점</button>
+            <button onclick="setTownSub('cinema')" class="sub-tab flex-1 sm:flex-initial min-h-[40px] px-3 py-1.5 text-xs sm:text-sm ${state.townSub === 'cinema' ? 'active' : ''}">🎬 영화관</button>
+            <button onclick="setTownSub('car')" class="sub-tab flex-1 sm:flex-initial min-h-[40px] px-3 py-1.5 text-xs sm:text-sm ${state.townSub === 'car' ? 'active' : ''}">🏎️ 카센터</button>
+          </div>
+          <div class="order-1 sm:order-2 self-end sm:self-auto px-3.5 py-1.5 rounded-xl bg-stone-900 text-amber-300 border border-amber-500/80 text-xs sm:text-sm font-black shrink-0 shadow-sm">
+            💰 보유 골드: ${state.gold.toLocaleString()} G
+          </div>
+        </div>
+        ${body}
+      `;
+    }
+
+    /* ---------------- [탭 4: ❄️ 토도로키] (플레이 칸 내 골드 표시 없음!) ---------------- */
+    function renderTodo(container) {
+      const season = getSeason();
+      const lv = state.affectionLevel;
+      const req = getReqExp(lv);
+      const introDone = state.seenStories.includes(1);
+      const nextStory = getNextTargetStoryInfo();
+
+      // 알아낸 취향 메모 태그
+      const prefTags = [];
+      if (state.knownPrefs.food) prefTags.push('🍜 최애 음식: 수제 냉소바');
+      if (state.knownPrefs.fruit) prefTags.push('🍑 최애 과일: 백도 복숭아');
+      if (state.knownPrefs.gem) prefTags.push('💎 최애 보석: 아이스 다이아몬드');
+      if (state.knownPrefs.movie) prefTags.push('🌊 영화 취향: 고요한 심해의 기록');
+      if (state.knownPrefs.drive) prefTags.push('🏎️ 취미: 해안도로 드라이브');
+
+      const giftIds = Object.keys(state.bag).filter(id => {
+        const it = CODEX[id];
+        return it && ['fruit', 'crop', 'gem', 'dish'].includes(it.cat) && state.bag[id] > 0;
+      });
+
+      const dates = getDateDefinitions();
+
+      container.innerHTML = `
+        <!-- 상단 인물 정보 & 취향 메모 카드 -->
+        <div class="card-box p-3.5 sm:p-4 bg-gradient-to-r from-sky-50 to-rose-50 border-sky-200 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-black text-base text-stone-900 leading-snug">
+                  ${introDone ? '❄️🔥 토도로키 쇼토' : '❄️🔥 하얗고 빨간 반반머리 소년 (이름 미상)'}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-black border border-rose-300">
+                  ❤️ 호감도 Lv.${lv}${state.isMarried ? ' · 💍 약혼' : state.isLover ? ' · 💑 연인' : ''}
+                </span>
+              </div>
+              <div class="text-xs text-stone-600">
+                ${lv >= 10 ? '💍 최고 호감도 달성' : `다음 호감도 레벨까지: ${state.affectionExp} / ${req}`}
+              </div>
+            </div>
+            <button onclick="openReplayModal()" class="btn-base min-h-[40px] px-3.5 py-2 text-xs w-full sm:w-auto shrink-0">📖 스토리 다시보기</button>
+          </div>
+
+          ${introDone ? `
+            <div class="pt-2 border-t border-sky-200/70 flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="font-black text-stone-700 mr-1">📝 알아낸 취향 메모:</span>
+              ${prefTags.length
+                ? prefTags.map(t => `<span class="px-2.5 py-1 rounded-full bg-white border border-sky-300 text-sky-950 font-bold leading-snug">${t}</span>`).join('')
+                : '<span class="text-stone-500 leading-relaxed">스토리 이벤트나 특별한 선물을 통해 토도로키의 취향을 파악해 보세요.</span>'}
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- 메인 호감도 스토리 이벤트 진행 카드 -->
+        ${nextStory ? `
+          <div class="p-3.5 sm:p-4 rounded-xl ${nextStory.ok ? 'bg-rose-900 text-white shadow' : 'bg-stone-200/90 border border-stone-300 text-stone-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold ${nextStory.ok ? 'text-rose-200' : 'text-stone-600'}">
+                ${nextStory.ok ? '💌 스토리 이벤트 진행 가능!' : '🔒 다음 스토리 이벤트 조건'}
+              </div>
+              <div class="font-black text-sm sm:text-base leading-snug mt-0.5">${nextStory.meta.title}</div>
+              <div class="text-xs mt-1 leading-relaxed ${nextStory.ok ? 'text-rose-100' : 'text-stone-600'}">${nextStory.ok ? `📍 ${nextStory.meta.place}` : nextStory.reason}</div>
+            </div>
+            <button onclick="tryStartStoryFromTodoTab(${nextStory.level})" ${!nextStory.ok ? 'disabled' : ''} class="${nextStory.ok ? 'min-h-[42px] px-4 py-2.5 rounded-lg bg-white text-rose-950 font-black text-xs sm:text-sm hover:bg-rose-50' : 'btn-base min-h-[40px] px-3.5 py-2 text-xs'} w-full sm:w-auto shrink-0">
+              ${nextStory.ok ? '스토리 진행 ▶' : '조건 미충족'}
+            </button>
+          </div>
+        ` : ''}
+
+        <!-- 통성명(호감도 1 이벤트) 전/후 분기 -->
+        ${!introDone ? `
+          <div class="card-box p-5 sm:p-6 text-center space-y-2 bg-stone-50">
+            <div class="text-xl">🔒</div>
+            <div class="font-black text-sm sm:text-base text-stone-800 leading-snug">통성명 이벤트(호감도 1 이벤트) 진행 후 대화가 가능해집니다.</div>
+            <p class="text-xs text-stone-600 leading-relaxed">먼저 위의 <strong>첫만남 이벤트</strong>를 진행한 뒤, 🏪 마을 상점에서 <strong>🎣 낚싯대</strong>를 구매해 <strong>호감도 1 이벤트(바닷가에서의 통성명)</strong>를 완료해 주세요.</p>
+          </div>
+        ` : `
+          <!-- 💬 기본 대화 & 🎁 선물하기 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-4 card-box p-3.5 flex flex-col justify-between space-y-3">
+              <div>
+                <h3 class="font-black text-sm text-stone-900">💬 기본 대화</h3>
+                <p class="text-xs text-stone-500 mt-1 leading-relaxed">${season.icon} ${season.name} 일상 대화${state.hasCat ? ' · 🐱 고양이 대화 포함' : ''} (하루 1회 · AP 1)</p>
+              </div>
+              <button onclick="doTalkTodoroki()" ${state.talkedToday ? 'disabled' : ''} class="btn-todo min-h-[44px] w-full py-2.5 text-xs sm:text-sm">
+                ${state.talkedToday ? '✔ 오늘 대화 완료' : '💬 기본 대화하기 (AP 1)'}
+              </button>
+            </div>
+
+            <div class="md:col-span-8 card-box p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <h3 class="font-black text-sm text-stone-900">🎁 선물하기 (하루 1회)</h3>
+                <span class="text-xs font-bold text-stone-600 leading-snug">${state.giftedToday ? '✔ 오늘 선물 완료' : `${season.icon} 제철 과일 · 💎 보석 · 🍳 요리 선물 가능`}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto touch-scroll">
+                ${giftIds.length ? giftIds.map(id => {
+                  const it = CODEX[id];
+                  const isSeasonal = it.cat === 'fruit' && it.season === season.id;
+                  return `
+                    <button onclick="doGiftTodoroki('${id}')" ${state.giftedToday ? 'disabled' : ''} class="btn-base min-h-[38px] px-3 py-1.5 text-xs">
+                      ${it.icon} ${it.name} (${state.bag[id]})${isSeasonal ? ' ⭐제철' : ''}
+                    </button>
+                  `;
+                }).join('') : '<span class="text-xs text-stone-500 leading-relaxed">가방에 선물 가능한 과일·작물·보석·요리가 없습니다.</span>'}
+              </div>
+            </div>
+          </div>
+
+          <!-- 📅 데이트 (부연 설명 문구 완전 삭제 & 미해금 시 철저히 🔒 ??? 로만 표기) -->
+          <div class="card-box p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-black text-sm text-stone-900">📅 데이트 (하루 1회 · AP 1)</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${dates.map(d => {
+                if (!d.unlocked) {
+                  return `
+                    <div class="p-3.5 rounded-lg bg-stone-200/80 border border-stone-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div class="min-w-0">
+                        <div class="font-bold text-xs sm:text-sm text-stone-700">🔒 ???</div>
+                        <div class="text-xs text-stone-600 mt-1 leading-relaxed">${d.unlockCondText}</div>
+                      </div>
+                      <button disabled class="btn-base min-h-[40px] px-3.5 py-2 text-xs w-full sm:w-auto shrink-0">잠김</button>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                      <div class="font-bold text-xs sm:text-sm text-stone-900 leading-snug">${d.name}</div>
+                      <div class="text-xs text-stone-600 mt-1 leading-relaxed">${d.costText}</div>
+                    </div>
+                    <button onclick="requestDate('${d.key}')" ${state.datedToday ? 'disabled' : ''} class="btn-todo min-h-[40px] px-3.5 py-2 text-xs w-full sm:w-auto shrink-0">
+                      ${state.datedToday ? '✔ 완료' : '데이트 신청'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function renderAll() {
+      renderHeaderAndTop();
+      renderPlayBody();
+    }
+
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
